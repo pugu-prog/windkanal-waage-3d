@@ -23,7 +23,9 @@
   #parts label{display:flex;gap:8px;align-items:center;padding:4px 2px}
   .farbe{width:12px;height:12px;border-radius:3px;border:1px solid #0003;flex:none}
   input[type=checkbox]{width:17px;height:17px;margin:0}
-  #unten{left:8px;bottom:8px;max-width:calc(100% - 16px)}
+  #unten{left:8px;bottom:8px;max-width:calc(100% - 38px)}
+  /* Flow-Lisboa-Sonnenpunkt: eigener Platz rechts unten */
+  #sonne{position:absolute;right:11px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}
   #unten label{display:flex;gap:8px;align-items:center}
   #ex{width:min(300px,50vw)}
   .a{color:var(--annahme);font-weight:600}
@@ -44,6 +46,7 @@
   <button id="teileKnopf">Bauteile</button>
 </div>
 <div class="box" id="parts"></div>
+<div id="sonne" aria-hidden="true"></div>
 <div class="box" id="unten">
   <label>Explosion <input type="range" id="ex" min="0" max="100" value="0"></label>
   <small><b>Entwurf 0.2, Stand 28.11.2026.</b> Maße in mm. <span class="a">violett mit * = Annahme</span>, noch nicht gemessen.<br>
