@@ -13,7 +13,9 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .karte{display:block;background:var(--karte);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
 .karte:hover{border-color:var(--akt)}.karte b{display:block;color:var(--akt)}.karte span{font-size:.9rem;color:var(--leise)}
-.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}</style>
+.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}
+/* Flow-Lisboa-Sonnenpunkt: eigener Platz rechts unten */
+#sonne{position:fixed;right:4px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}</style>
 </head><body><main>
 <h1>Windkanal-Waage</h1>
 <p class="leise">Selbstbau-Waage für Auftrieb und Widerstand an Flügelprofilen · Entwurf, Stand 28.11.2026</p>
@@ -30,4 +32,4 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 <h2>Was als Nächstes gebraucht wird</h2>
 <ul><li>Messliste ausfüllen: Halter, Messstrecke, Platz unter dem Boden, maximale Windgeschwindigkeit.</li>
 <li>Prototyp mit einer Zelle: Rauschen und Drift testen.</li></ul>
-</main></body></html>
+</main><div id="sonne" aria-hidden="true"></div></body></html>

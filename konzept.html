@@ -13,7 +13,9 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 .karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .karte{display:block;background:var(--karte);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
 .karte:hover{border-color:var(--akt)}.karte b{display:block;color:var(--akt)}.karte span{font-size:.9rem;color:var(--leise)}
-.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}</style>
+.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}
+/* Flow-Lisboa-Sonnenpunkt: eigener Platz rechts unten */
+#sonne{position:fixed;right:4px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}</style>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 <script>window.MathJax={tex:{inlineMath:[["$","$"]]}};</script>
 </head><body><main>
@@ -114,4 +116,4 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 </li><li>Werkstatt/3D-Drucker/Lötplatz; Budget; wer baut mit (1TPSTU?); Wunschtermin.
 </li><li>Sprache der App (DE / LB).
 </li></ul>
-</main></body></html>
+</main><div id="sonne" aria-hidden="true"></div></body></html>
