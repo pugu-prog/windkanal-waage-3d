@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windkanal-Waage – Konzept</title>
+<style>:root{--bg:#f4f6f8;--karte:#fff;--ink:#1b2430;--leise:#566273;--line:#d3d9e0;--akt:#1f5fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--karte:#1b222b;--ink:#e8edf3;--leise:#a3b0c0;--line:#2f3947;--akt:#7db3f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.8em 0 .5em}
+a{color:var(--akt)}.leise{color:var(--leise)}code{font-size:.9em;overflow-wrap:anywhere}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--karte)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.karte{display:block;background:var(--karte);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
+.karte:hover{border-color:var(--akt)}.karte b{display:block;color:var(--akt)}.karte span{font-size:.9rem;color:var(--leise)}
+.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]}};</script>
+</head><body><main>
+<p><a href="index.html">← Zur Projektübersicht</a></p>
+<h1>Windkanal-Waage – Konzept (Stand 28.11.2026, Entwurf)</h1>
+<h2>1. Anforderungen (28.11.2026)</h2>
+<ul><li>Selbstbau-Waage für den Windkanal, 4 Wägezellen an den Ecken, evtl. eine 5.
+</li><li>Darauf kommt der bestehende Profilhalter, gemessen wird der Auftrieb.
+</li><li>Akku oder Netzteil, evtl. Versorgung in den Kanal legen.
+</li><li>Ablesen auf iPad/iPhone, schnelle Verbindung, App programmieren wir selbst.
+</li><li>Messreihen speichern, damit Schüler daraus Diagramme machen.
+</li><li>Mikrocontroller/Raspberry, fertiger Rahmen; alternativ fertiges Gerät + eigene Software.
+</li><li><b>Entschieden 28.11.:</b> Auftrieb <b>und Widerstand</b>, also 4 + 1 Zellen.
+</li></ul>
+<h2>2. Ist-Zustand (Fotos 22.10.2026)</h2>
+<ul><li>Zweiter Windkanal, Messstrecke mit Plexiglas.
+</li><li>Halter: Grundplatte mit zwei Plexiglas-Seitenwänden, Profil auf Vierkantachse 1 × 1 cm.
+</li><li>Waage: Kern, max. 1200 g, d = 0,1 g, steht im Kanal; Werte werden abgetippt (Laptop-Tabelle).
+</li><li>Flügel 1TPSTU: Breite 25 cm, Tiefe 20 cm, 0–20°, v = 0–8 m/s.
+</li></ul>
+<h2>3. Welche Kräfte sind zu erwarten?</h2>
+<p>$F = c \cdot \tfrac{1}{2}\rho v^2 \cdot A$ mit $\rho = 1{,}2\ \mathrm{kg/m^3}$, $A = 0{,}05\ \mathrm{m^2}$ (Beiwerte angenommen)</p>
+<div class="tab"><table>
+<tr><th>v</th><th>Auftrieb</th><th>Widerstand (Flügel allein)</th></tr>
+<tr><td>2 m/s</td><td>ca. 0,06 N ≙ 6 g ($c_a$ 0,5)</td><td>unter 1 g bis 4 g</td></tr>
+<tr><td>8 m/s</td><td>bis ca. 2,9 N ≙ 290 g ($c_a$ 1,5)</td><td>ca. 4–60 g ($c_w$ 0,02–0,3)</td></tr>
+<tr><td>12 m/s</td><td>bis ca. 6,5 N ≙ 660 g ($c_a$ 1,5)</td><td>ca. 9–130 g</td></tr>
+</table></div>
+<p>Ziel: nach Tara und Mittelung etwa ±0,5 g (≈ 5 mN). Muss der Prototyp erst zeigen.</p>
+<h2>4. Fertige Lösungen</h2>
+<div class="tab"><table>
+<tr><th>Lösung</th><th>Kann</th><th>Haken</th></tr>
+<tr><td>Profi-Kanalwaage (<a href="https://www.tecquipment.com/assets/documents/datasheets/AF1300T-Three-Component-Balance-Datasheet.pdf">TecQuipment AF1300T</a>, <a href="https://www.tecquipment.com/assets/documents/datasheets/AF1300Z-Lift-Balance-Datasheet.pdf">AF1300Z</a>)</td><td>Auftrieb, Widerstand, (Moment)</td><td>für deren eigene Kanäle, Preis nur auf Anfrage</td></tr>
+<tr><td>Kern-Waage behalten</td><td>Auftrieb</td><td>keine Datenübertragung gefunden (EMB 1200-1, ca. 100 € bei RS)</td></tr>
+<tr><td>Kern mit Schnittstelle (<a href="https://www.kern-sohn.com/shop/en/products/laboratory-balances/precision-balances/tpcb-1200-2-a/">PCB 1000-2</a>)</td><td>Auftrieb, Schnittstellen optional</td><td>ca. 285 € + MwSt. + Option, Modellvariante noch prüfen</td></tr>
+<tr><td><a href="https://decentespresso.com/decentscale">Half Decent Scale</a> (Kaffeewaage, offene Firmware, ESP32, BLE/WLAN/USB)</td><td>Auftrieb, eigene Software möglich</td><td>kleine Plattform, Traglast und Preis nicht bestätigt</td></tr>
+<tr><td>Selbstbau-Vorbilder: <a href="https://sung.seas.upenn.edu/?p=1379">Penn-Anleitung</a>, <a href="https://nemo.asee.org/public/conferences/344/papers/41981/download">ASEE-Paper</a>, <a href="https://github.com/ThunderFly-aerospace/force_balance">ThunderFly</a></td><td>Auftrieb + Widerstand</td><td>Arduino ohne App; ThunderFly bis 400 N, viel zu groß</td></tr>
+</table></div>
+<p>Ein fertiges Gerät mit Auftrieb + Widerstand + iPad-App für unseren Kanal wurde nicht gefunden (kurze Recherche).</p>
+<p><b>Empfehlung: Selbstbau mit ESP32.</b> Die Kern-Waage dient als Referenz zum Prüfen.</p>
+<h2>5. Mechanik</h2>
+<ul><li><b>Stufe 1 (Auftrieb):</b> 4 Biegebalken-Zellen (CZL635, 1 kg) zwischen Grundrahmen und Messplatte. Halter fest verschraubt, damit der Auftrieb ihn nicht abheben kann.
+</li><li><b>Rahmen:</b> Aluprofil 20 × 20 mit Stellfüßen und Libelle (Alternative: Multiplex 18 mm); Messplatte leicht und steif.
+</li><li><b>Einbau:</b> wenn Platz ist, Waage unter den Kanalboden, nur Stützen durch Schlitze → Wind greift nicht an der Waage an. Überlastanschlag vorsehen.
+</li><li><b>Stufe 2 (5. Zelle = Widerstand):</b> Zwischenebene auf zwei parallelen Blattfedern, beweglich nur in Windrichtung, abgestützt an einer waagrechten Zelle (CZL635, 1 kg). Aufbau von unten: Grundrahmen → Blattfedern → Zwischenrahmen → 4 Zellen → Messplatte → Halter.
+<ul><li>Die Blattfedern tragen das ganze Gewicht. Entwurf: Federn <b>stehend</b>, 0,3 mm nur bis 2,6 kg bewegte Masse, sonst 0,4 mm (Knicknachweis im Entwurf, Annahme 2,7 kg – erst wiegen). Hängender Zwischenrahmen verworfen (steifer, aufwendiger).
+</li><li>Schiefstellung von 0,1° ergibt ca. 1,2 g Fehler im Widerstand.
+</li><li>Waage genau waagrecht stellen; beim Kalibrieren prüfen, ob Auftrieb den Widerstandskanal beeinflusst (und umgekehrt).
+</li><li>Keine Linearschiene: Reibung wäre bei wenigen Gramm zu groß.
+</li></ul>
+</li><li>Nebeneffekt der einzeln gelesenen Zellen: vorn/hinten ergibt das Nickmoment (mit Widerstand × Höhe korrigiert).
+</li><li>Leermessung (Halter ohne Flügel) bei jeder Geschwindigkeit abziehen.
+</li></ul>
+<h2>6. Elektronik</h2>
+<div class="tab"><table>
+<tr><th>Teil</th><th>Vorschlag</th><th>Richtpreis (Schätzung)</th></tr>
+<tr><td>Controller</td><td>ESP32-S3 Devboard</td><td>10–15 €</td></tr>
+<tr><td>Wägezellen</td><td>CZL635 1 kg, 5 + 1 Reserve</td><td>53,88 €</td></tr>
+<tr><td>Verstärker</td><td>5 × NAU7802 (24 bit, I²C)</td><td>5 × 7–15 €</td></tr>
+<tr><td>Multiplexer</td><td>TCA9548A (nötig: alle NAU7802 haben Adresse 0x2A)</td><td>8–14 €</td></tr>
+<tr><td>Windgeschwindigkeit</td><td>Prandtlrohr + Sensirion SDP810-125Pa (bis ca. 14 m/s)</td><td>40–60 €</td></tr>
+<tr><td>Luftdichte</td><td>BME280 (Temperatur, Druck)</td><td>5–10 €</td></tr>
+<tr><td>Versorgung</td><td>USB-C-Powerbank oder USB-Netzteil</td><td>0–30 €</td></tr>
+</table></div>
+<p>Mechanik laut Stückliste: 203,23 € ohne Versand (einschließlich der 6 Zellen). Prototyp mit einer Zelle: 34,43 € ohne Versand. Elektronik für den Endausbau noch nicht kalkuliert; die übrigen Preise der Tabelle sind Schätzungen. Nichts bestellt.</p>
+<ul><li>ESP32 statt Raspberry Pi: startet sofort, wenig Strom, keine SD-Karte mit Betriebssystem.
+</li><li>HX711-Billigplatinen sind die Alternative, aber störanfälliger.
+</li><li><b>Strom:</b> alles über eine USB-C-Buchse außen am Kanal. Powerbank oder Netzteil, ohne Umbau. Bei ca. 0,15 A reicht eine 10 000-mAh-Powerbank rechnerisch über 30 h (prüfen: manche schalten bei kleinem Strom ab). Kein selbstgebauter Akkulader. Kabel darf die Messplatte nicht berühren.
+</li><li>Elektronik nah an den Zellen, weg vom Lüftermotor, Kabel geschirmt.
+</li></ul>
+<h2>7. App und Daten</h2>
+<ul><li>ESP32 macht eigenes WLAN „Windkanal-Waage“ und liefert eine <b>Web-App</b> (QR-Code am Kanal, <code>waage.local</code>). Läuft auf iPad, iPhone, Laptop; kein App Store.
+</li><li>Bluetooth nicht empfohlen: Safari auf iOS kann <a href="https://raw.githubusercontent.com/whatwg/bluetooth/main/implementation-status.md">kein Web Bluetooth</a>; es bräuchte eine native App.
+</li><li>Funktionen: Live-Werte (Auftrieb, Widerstand, v, $c_a$, $c_w$), Tara, „Messpunkt speichern“ (Mittelwert über einige Sekunden + Streuung), Messreihe mit Gruppe/Profil/Anstellwinkel, Diagramme (F über v, $c_a$ über α, Polare), Export CSV (Excel, Dezimalkomma).
+</li><li>Speicherung auf dem ESP32 (Flash, evtl. microSD), Download später möglich. Keine Schülernamen, nur Gruppennummern.
+</li><li>Nur ein Gerät steuert (Tara/Speichern), die anderen lesen mit.
+</li><li>Technisch zu beachten: Seite läuft über HTTP → Datei-Download statt Teilen-Funktion; iPad meldet „kein Internet“, das ist normal.
+</li></ul>
+<h2>8. Fahrplan</h2>
+<ol><li>Kanal ausmessen (siehe unten).
+</li><li>Prototyp: 1 Zelle + NAU7802 + ESP32 auf dem Tisch – Rauschen und Drift testen.
+</li><li>4-Zellen-Waage + App Version 1, Vergleich mit der Kern-Waage.
+</li><li>Windgeschwindigkeitssensor.
+</li><li>Widerstandsstufe.
+</li><li>Kalibrieranleitung + Arbeitsblatt.
+</li></ol>
+<h2>Stand (28.11.2026)</h2>
+<ul><li><b>Gemeinsame Wägezelle</b> für Prototyp und Waage: <a href="https://shop.tinkerforge.com/en/load-cell-1kg-czl635.html">CZL635 1 kg, Tinkerforge</a>, 55 × 12,7 × 12,7 mm, 2 × M5, 8,98 € inkl. 19 % MwSt. Laut Shop: 1,0 ± 0,15 mV/V, Nichtlinearität 0,05 %, Kriechen 0,05 % je 10 min (≙ 0,5 g), Überlast 120 %. Grund: Daten bekannt, feste Bauform. Offen: Versand nach Luxemburg, Lochabstände.
+</li><li><b>Mechanik:</b> Messliste, Entwurf 0.2 und Stückliste (203,23 € ohne Versand) liegen vor.
+</li><li><b>3D-Modell:</b> drehbar, mit Maßen; violette Maße mit * sind Annahmen. Am Mac geprüft, nicht auf einem echten iPad.
+</li><li><b>Elektronik:</b> Teileliste, Verdrahtung, Testplan und Test-Sketch; ohne Hardware ungetestet, Endausbau ohne Firmware. Widerstand mit 1-kg-Zelle: ±0,5 g gerechnet, bei 4 g ca. 12 %. AVDD 3,0 V und Gleichtaktbereich prüfen. Das DevKitC-1 hat Micro-USB.
+</li><li>Gebaut oder bestellt ist noch nichts.
+</li></ul>
+<h2>9. Offene Punkte</h2>
+<ul><li>Halter: Grundplatte (L × B), Gewicht, Gesamthöhe.
+</li><li>Messstrecke: Innenmaße, Platz unter dem Boden (darf man Schlitze machen?).
+</li><li>Maximale Windgeschwindigkeit; wie wird v heute gemessen?
+</li><li>Werkstatt/3D-Drucker/Lötplatz; Budget; wer baut mit (1TPSTU?); Wunschtermin.
+</li><li>Sprache der App (DE / LB).
+</li></ul>
+</main></body></html>
