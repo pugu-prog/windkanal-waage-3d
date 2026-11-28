@@ -30,6 +30,8 @@
   #ex{width:min(300px,50vw)}
   .a{color:var(--annahme);font-weight:600}
   small{display:block;margin-top:4px;color:#4a5666}
+  @media (max-width:500px){button{padding:7px 10px}#views label{padding:3px 3px}}
+  @media (max-height:620px){button{padding:5px 9px}#unten small{display:none}}
 </style>
 </head>
 <body>
@@ -42,8 +44,11 @@
   <button data-v="vorn">Vorn</button>
   <button data-v="seite">Seite</button>
   <button data-v="oben">Oben</button>
+  <button data-v="unten">Unten</button>
+  <button id="dreh">⟳ Drehen</button>
   <label><input type="checkbox" id="mass" checked> Maße</label>
   <label><input type="checkbox" id="detail"> Detailmaße</label>
+  <label><input type="checkbox" id="zname"> Wägezellen</label>
   <button id="teileKnopf">Bauteile</button>
 </div>
 <div class="box" id="parts"></div>
@@ -51,7 +56,8 @@
 <div class="box" id="unten">
   <label>Explosion <input type="range" id="ex" min="0" max="100" value="0"></label>
   <small><b>Entwurf 0.2, Stand 28.11.2026.</b> Maße in mm. <span class="a">violett mit * = Annahme</span>, noch nicht gemessen.<br>
-  Drehen: ziehen / 1 Finger · Zoom: Mausrad / 2 Finger · Verschieben: Rechtsklick oder Umschalt + ziehen / 2 Finger</small>
+  <span id="zlegende" hidden><b>Zellen 1–4: Auftrieb, 5: Widerstand.</b> vorn = Anströmseite, links/rechts in Windrichtung gesehen.<br></span>
+  Drehen: ziehen / 1 Finger / Pfeiltasten · Zoom: Mausrad / 2 Finger · Verschieben: Rechtsklick oder Umschalt + ziehen / 2 Finger</small>
 </div>
 
 <script>
@@ -255,6 +261,7 @@ function einpassen(){
   const nimm=p=>{const v=[dot(p,B.r),dot(p,B.u),dot(p,B.d)];for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],v[i]);mx[i]=Math.max(mx[i],v[i]);}};
   for(const g of GR){if(!g.an)continue;for(let i=0;i<g.v.length;i+=9)nimm([0,1,2].map(k=>g.v[i+k]+(g.e[k]+g.v[i+6+k])*ex));}
   if(document.getElementById("mass").checked)for(const m of sichtbareMasse()){const[a,b]=massPunkte(m);nimm(add(a,m.o));nimm(add(b,m.o));}
+  if(document.getElementById("zname").checked)WIND.forEach(nimm);
   if(mn[0]>mx[0])return;
   const c=[0,1,2].map(i=>(mn[i]+mx[i])/2);
   cam.ziel=add(add(mul(B.r,c[0]),mul(B.u,c[1])),mul(B.d,c[2]));
@@ -290,7 +297,10 @@ function zeichne(){
   gl.disable(gl.BLEND);gl.depthMask(true);
   // Maße
   c2.setTransform(dpr,0,0,dpr,0,0); c2.clearRect(0,0,W,H);
-  if(!document.getElementById("mass").checked)return;
+  if(document.getElementById("mass").checked)zeichneMasse(B);
+  if(document.getElementById("zname").checked)zeichneZellen(B);
+}
+function zeichneMasse(B){
   c2.font="600 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
   const belegt=[], texte=[];
   for(const m of sichtbareMasse()){
@@ -316,14 +326,71 @@ function zeichne(){
     c2.fillStyle=t.farbe;c2.fillText(t.t,x,y+.5);
   }
 }
+/* ===== Wägezellen beschriften (vorn = Anströmseite, links/rechts in Windrichtung) ===== */
+const ZNAMEN=(()=>{const L=[];
+  for(const x of[P.xZ,LR-P.xZ])for(const links of[true,false])
+    L.push({g:"zelleA",p:[x,links?BR-2.5-P.zl/2:2.5+P.zl/2,ZC+P.zq/2],t:(L.length+1)+" · "+(x<LR/2?"vorn ":"hinten ")+(links?"links":"rechts")});
+  L.push({g:"zelleW",p:[xW+4+P.ds+P.zq/2,yW0+P.zl/2,zW+P.zq/2],t:"5 · Widerstand"});
+  return L;})();
+const WIND=[[-95,BR/2,ZC],[-30,BR/2,ZC]];
+function zeichneZellen(B){
+  c2.font="700 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
+  const m=schirm(add([LR/2,BR/2,ZC],mul(G.zelleA.e,ex)),B);
+  for(const z of ZNAMEN){ if(!G[z.g].an)continue;
+    const s=schirm(add(z.p,mul(G[z.g].e,ex)),B), farbe=z.g==="zelleW"?"#0f7a64":"#1d4fbf";
+    const w=c2.measureText(z.t).width+14, h=22;
+    let dx=s[0]-m[0], dy=s[1]-m[1]; if(z.g==="zelleW"){dx=0;dy=1;}
+    const l=Math.hypot(dx,dy)||1, x=Math.max(w/2+4,Math.min(W-w/2-4,s[0]+dx/l*30)), y=s[1]+dy/l*48;
+    c2.strokeStyle=farbe;c2.lineWidth=1.5;c2.beginPath();c2.moveTo(...s);c2.lineTo(x,y);c2.stroke();
+    c2.fillStyle="#fff";c2.beginPath();c2.arc(s[0],s[1],4.5,0,7);c2.fill();c2.stroke();
+    c2.fillStyle=farbe;c2.fillRect(x-w/2,y-h/2,w,h);c2.fillStyle="#fff";c2.fillText(z.t,x,y+.5);
+  }
+  const a=schirm(WIND[0],B), b=schirm(WIND[1],B), dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy);
+  if(l>20){const ux=dx/l,uy=dy/l; c2.strokeStyle=c2.fillStyle="#1b2430";c2.lineWidth=2.2;
+    c2.beginPath();c2.moveTo(...a);c2.lineTo(...b);c2.stroke();
+    c2.beginPath();c2.moveTo(...b);c2.lineTo(b[0]-10*ux-5*uy,b[1]-10*uy+5*ux);c2.lineTo(b[0]-10*ux+5*uy,b[1]-10*uy-5*ux);c2.fill();
+    c2.fillText("Wind",(a[0]+b[0])/2,(a[1]+b[1])/2-11);}
+}
 let wartet=false; const neu=()=>{if(!wartet){wartet=true;requestAnimationFrame(()=>{wartet=false;zeichne();});}};
 function groesse(){const dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  for(const c of[cv,ov]){c.width=W*dpr;c.height=H*dpr;} einpassen(); neu();}
+  for(const c of[cv,ov]){c.width=W*dpr;c.height=H*dpr;} passen(); neu();}
 
 /* ===== Bedienung ===== */
-const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[-90,0],oben:[-90,90]};
+const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[-90,0],oben:[-90,90],unten:[-90,-90]};
+const el=id=>document.getElementById(id);
+const legende=()=>{el("zlegende").hidden=!el("zname").checked;};
+/* Automatisches Drehen um die senkrechte Achse */
+let dreht=0, rund=null;
+function passenRund(){
+  let r=0,z0=1e9,z1=-1e9;
+  for(const g of GR){if(!g.an)continue;for(let i=0;i<g.v.length;i+=9){
+    const p=[0,1,2].map(k=>g.v[i+k]+(g.e[k]+g.v[i+6+k])*ex);
+    r=Math.max(r,Math.hypot(p[0]-P.LR/2,p[1]-P.BR/2));z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2]);}}
+  if(z0>z1)return;
+  const e=cam.el*Math.PI/180, o=el("views").getBoundingClientRect().bottom, un=H-el("unten").getBoundingClientRect().top;
+  const hoch=(z1-z0)*Math.cos(e)+2*r*Math.abs(Math.sin(e));
+  cam.s=Math.min((W-60)/(2*r),Math.max(H-o-un-30,100)/hoch);
+  rund={m:[P.LR/2,P.BR/2,(z0+z1)/2],v:((o-un)/2)/cam.s};
+  cam.ziel=add(rund.m,mul(basis().u,rund.v));
+}
+const passen=()=>{if(dreht)passenRund();else einpassen();};
+function stoppe(){if(!dreht)return;cancelAnimationFrame(dreht);dreht=0;el("dreh").classList.remove("on");el("dreh").textContent="⟳ Drehen";}
+function drehen(){
+  if(dreht){stoppe();return;}
+  if(Math.abs(cam.el)>60)cam.el=cam.el<0?-35:25;           // schräg, damit man beim Drehen etwas sieht
+  knoepfe.forEach(k=>k.classList.remove("on"));
+  let alt=performance.now();
+  const schritt=t=>{cam.az=(cam.az+Math.max(0,t-alt)*0.02)%360;alt=t;cam.ziel=add(rund.m,mul(basis().u,rund.v));zeichne();dreht=requestAnimationFrame(schritt);};
+  dreht=requestAnimationFrame(schritt); passenRund();
+  el("dreh").classList.add("on");el("dreh").textContent="■ Stopp";
+}
 const knoepfe=[...document.querySelectorAll("[data-v]")];
-function ansicht(v){[cam.az,cam.el]=ANSICHT[v];knoepfe.forEach(k=>k.classList.toggle("on",k.dataset.v===v));einpassen();neu();}
+let vorher=null;                       // Häkchen vor der Ansicht von unten
+function ansicht(v){
+  stoppe(); const m=el("mass"), z=el("zname");
+  if(v==="unten"){if(!vorher)vorher=[m.checked,z.checked];m.checked=false;z.checked=true;}
+  else if(vorher){[m.checked,z.checked]=vorher;vorher=null;}
+  legende();[cam.az,cam.el]=ANSICHT[v];knoepfe.forEach(k=>k.classList.toggle("on",k.dataset.v===v));einpassen();neu();}
 knoepfe.forEach(k=>k.onclick=()=>ansicht(k.dataset.v));
 const liste=document.getElementById("parts");
 for(const g of [...GR].sort((a,b)=>b.e[2]-a.e[2])){
@@ -332,15 +399,20 @@ for(const g of [...GR].sort((a,b)=>b.e[2]-a.e[2])){
   l.firstChild.onchange=e=>{g.an=e.target.checked;neu();}; liste.appendChild(l);
 }
 if(innerWidth<700)liste.classList.add("zu");
-document.getElementById("teileKnopf").onclick=()=>{liste.classList.toggle("zu");einpassen();neu();};
-document.getElementById("mass").onchange=neu; document.getElementById("detail").onchange=neu;
-document.getElementById("ex").oninput=e=>{ex=e.target.value/100;einpassen();neu();};
+document.getElementById("teileKnopf").onclick=()=>{liste.classList.toggle("zu");passen();neu();};
+el("mass").onchange=neu; el("detail").onchange=neu;
+el("zname").onchange=()=>{legende();passen();neu();};
+el("dreh").onclick=drehen;
+addEventListener("keydown",e=>{const t={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];
+  if(!t||e.target.type==="range")return; e.preventDefault(); stoppe(); cam.az+=t[0]; cam.el=Math.max(-90,Math.min(90,cam.el+t[1]));
+  knoepfe.forEach(k=>k.classList.remove("on")); neu();});
+document.getElementById("ex").oninput=e=>{ex=e.target.value/100;passen();neu();};
 
 const zeiger=new Map();
 function verschiebe(dx,dy){const B=basis();cam.ziel=add(cam.ziel,add(mul(B.r,-dx/cam.s),mul(B.u,dy/cam.s)));}
 function zoom(faktor,x,y){const B=basis(),vor=cam.s;cam.s=Math.min(60,Math.max(.15,cam.s*faktor));
   const k=1/vor-1/cam.s; cam.ziel=add(cam.ziel,add(mul(B.r,(x-W/2)*k),mul(B.u,-(y-H/2)*k)));}
-cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}
+cv.addEventListener("pointerdown",e=>{stoppe();try{cv.setPointerCapture(e.pointerId);}catch(_){}
   zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY,schieb:e.button===2||e.button===1||e.shiftKey});});
 cv.addEventListener("pointermove",e=>{const z=zeiger.get(e.pointerId);if(!z)return;
   const dx=e.clientX-z.x,dy=e.clientY-z.y;
@@ -351,7 +423,7 @@ cv.addEventListener("pointermove",e=>{const z=zeiger.get(e.pointerId);if(!z)retu
     verschiebe(dx/2,dy/2); if(alt>5)zoom(jetzt/alt,(e.clientX+o.x)/2,(e.clientY+o.y)/2);}
   z.x=e.clientX;z.y=e.clientY;neu();});
 for(const n of["pointerup","pointercancel"])cv.addEventListener(n,e=>zeiger.delete(e.pointerId));
-cv.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);neu();},{passive:false});
+cv.addEventListener("wheel",e=>{e.preventDefault();stoppe();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);neu();},{passive:false});
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("gesturestart",e=>e.preventDefault());
 addEventListener("resize",groesse);
