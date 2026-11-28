@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Windkanal-Waage 3D</title>
+<style>
+  :root{--bg:#eef1f4;--panel:#ffffffee;--ink:#1b2430;--line:#c5ccd5;--akt:#1f5fa8;--annahme:#a3157e}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.35 -apple-system,Helvetica,Arial,sans-serif}
+  canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+  #gl{touch-action:none;cursor:grab}
+  #ov{pointer-events:none}
+  .box{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+  #views{left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{font:inherit;padding:8px 13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--akt)}
+  button.on{background:var(--akt);border-color:var(--akt);color:#fff}
+  #views label{display:flex;gap:5px;align-items:center;padding:4px 6px}
+  #parts{right:8px;top:70px;max-height:calc(100% - 150px);overflow:auto;width:215px}
+  #parts.zu{display:none}
+  #parts label{display:flex;gap:8px;align-items:center;padding:4px 2px}
+  .farbe{width:12px;height:12px;border-radius:3px;border:1px solid #0003;flex:none}
+  input[type=checkbox]{width:17px;height:17px;margin:0}
+  #unten{left:8px;bottom:8px;max-width:calc(100% - 16px)}
+  #unten label{display:flex;gap:8px;align-items:center}
+  #ex{width:min(300px,50vw)}
+  .a{color:var(--annahme);font-weight:600}
+  small{display:block;margin-top:4px;color:#4a5666}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="ov"></canvas>
+
+<div class="box" id="views">
+  <button data-v="schraeg">Schräg</button>
+  <button data-v="vorn">Vorn</button>
+  <button data-v="seite">Seite</button>
+  <button data-v="oben">Oben</button>
+  <label><input type="checkbox" id="mass" checked> Maße</label>
+  <label><input type="checkbox" id="detail"> Detailmaße</label>
+  <button id="teileKnopf">Bauteile</button>
+</div>
+<div class="box" id="parts"></div>
+<div class="box" id="unten">
+  <label>Explosion <input type="range" id="ex" min="0" max="100" value="0"></label>
+  <small><b>Entwurf 0.2, Stand 28.11.2026.</b> Maße in mm. <span class="a">violett mit * = Annahme</span>, noch nicht gemessen.<br>
+  Drehen: ziehen / 1 Finger · Zoom: Mausrad / 2 Finger · Verschieben: Rechtsklick oder Umschalt + ziehen / 2 Finger</small>
+</div>
+
+<script>
+"use strict";
+/* ===== PARAMETER (mm) – hier ändern, passend zu Entwurf_Mechanik.pdf =====
+   Namen in ANNAHMEN sind noch nicht gemessen bzw. nicht belegt. */
+const P = {
+  LH:300, BH:280,          // Grundplatte Profilhalter: Länge (Wind) x Breite
+  dH:18,                   // Dicke Grundplatte Halter
+  hW:200, tW:4,            // Plexiglaswände: Höhe, Dicke
+  hA:100,                  // Profilachse über Oberkante Grundplatte
+  fb:250, fc:200,          // Flügel: Breite (Spannweite), Tiefe
+  achse:10,                // Vierkantachse
+  pr:20,                   // Aluprofil
+  hF:25,                   // Höhe Stellfüße
+  L:80, b:25, t:0.4,       // Blattfeder: freie Länge, Breite, Dicke
+  kl:5,                    // Klemmleiste Dicke (20 x 5)
+  zl:55, zq:12.7,          // Wägezelle CZL635: Länge, Querschnitt
+  za:40,                   // Lochabstand der Zelle
+  ds:5,                    // Distanzstück
+  dM:9,                    // Messplatte
+  xZ:50,                   // Abstand Zellenmitte von vorn / hinten
+  xQ1:110, xQ2:170,        // Querholm unten / oben (Vorderkante)
+  sx:0.44                  // Spalt x-Anschlag
+};
+const ANNAHMEN = new Set(["LH","BH","dH","hW","tW","hA","hF","za","LR","BR","HW"]);
+P.LR = P.LH;  P.BR = P.BH + 20;
+const Z1 = P.hF, Z1o = Z1+P.pr, Z2 = Z1o+P.L, Z2o = Z2+P.pr;      // Rahmen unten / oben
+const ZC = Z2o+P.ds, ZCo = ZC+P.zq, ZM = ZCo+P.ds, ZMo = ZM+P.dM; // Zellen, Messplatte
+const ZH = ZMo+P.dH;                                              // Oberkante Grundplatte Halter
+P.HW = Math.round(ZMo*10)/10;
+
+/* ===== Bauteilgruppen: Farbe und Verschiebung bei Explosion ===== */
+const GR = [
+ {id:"fuss",   name:"Stellfüße",             c:[.22,.23,.25], e:[0,0,-70]},
+ {id:"grund",  name:"Grundrahmen",           c:[.62,.65,.69], e:[0,0,0]},
+ {id:"feder",  name:"Blattfedern + Leisten", c:[.75,.16,.13], e:[0,0,80]},
+ {id:"zelleW", name:"Zelle Widerstand + Winkel", c:[.10,.55,.45], e:[0,0,75]},
+ {id:"stange", name:"Schubstange",           c:[.85,.68,.10], e:[0,0,115]},
+ {id:"anschlag",name:"Anschläge",            c:[.45,.20,.55], e:[0,0,260]},
+ {id:"zwischen",name:"Zwischenrahmen",       c:[.48,.56,.68], e:[0,0,170]},
+ {id:"zelleA", name:"4 Zellen Auftrieb",     c:[.18,.40,.80], e:[0,0,250]},
+ {id:"platte", name:"Messplatte",            c:[.82,.64,.40], e:[0,0,340]},
+ {id:"halter", name:"Profilhalter",          c:[.65,.82,.90], e:[0,0,450], alpha:.28},
+ {id:"fluegel",name:"Flügel + Achse",        c:[.92,.92,.88], e:[0,0,450]}
+];
+const G = Object.fromEntries(GR.map(g=>(g.v=[],g.k=[],g.an=true,[g.id,g])));
+
+/* ===== Geometrie ===== */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/(Math.hypot(...a)||1));
+// part = Verschiebung nur innerhalb einer Gruppe (für Explosion der Federn)
+function tri(g,a,b,c,part){const n=norm(cross(sub(b,a),sub(c,a)));for(const p of[a,b,c])G[g].v.push(...p,...n,...(part||[0,0,0]));}
+function kante(g,a,b,part){for(const p of[a,b])G[g].k.push(...p,0,0,0,...(part||[0,0,0]));}
+/* Prisma: Querschnitt (Punkte) entlang Vektor d */
+function prisma(g,pts,d,part,mantelkanten=true){
+  const o=pts.map(p=>add(p,d)), n=pts.length;
+  for(let i=1;i<n-1;i++){tri(g,pts[0],pts[i+1],pts[i],part);tri(g,o[0],o[i],o[i+1],part);}
+  for(let i=0;i<n;i++){const j=(i+1)%n;
+    tri(g,pts[i],pts[j],o[j],part);tri(g,pts[i],o[j],o[i],part);
+    kante(g,pts[i],pts[j],part);kante(g,o[i],o[j],part);
+    if(mantelkanten)kante(g,pts[i],o[i],part);}
+}
+function box(g,x0,x1,y0,y1,z0,z1,part){prisma(g,[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],[0,0,z1-z0],part);}
+/* Zylinder entlang Achse 0=x, 1=y, 2=z */
+function zyl(g,achse,start,len,r,part,n=18){
+  const u=(achse+1)%3, w=(achse+2)%3, pts=[], d=[0,0,0]; d[achse]=len;
+  for(let i=0;i<n;i++){const p=start.slice(),f=2*Math.PI*i/n;p[u]+=r*Math.cos(f);p[w]+=r*Math.sin(f);pts.push(p);}
+  prisma(g,pts,d,part,false);
+}
+const {LR,BR,pr}=P;
+// Rahmen: Querprofile vorn/hinten über die ganze Breite, Längsprofile dazwischen, ein Querholm
+for(const [g,z,xq] of [["grund",Z1,P.xQ1],["zwischen",Z2,P.xQ2]]){
+  box(g,0,pr,0,BR,z,z+pr); box(g,LR-pr,LR,0,BR,z,z+pr);
+  box(g,pr,LR-pr,0,pr,z,z+pr); box(g,pr,LR-pr,BR-pr,BR,z,z+pr);
+  box(g,xq,xq+pr,pr,BR-pr,z,z+pr);
+}
+// Stellfüße
+for(const x of[30,LR-30])for(const y of[10,BR-10]){zyl("fuss",2,[x,y,0],8,14);zyl("fuss",2,[x,y,8],Z1-8,3);}
+// Blattfedern und Klemmleisten
+for(const [x0,r] of [[0,-1],[LR,1]]){
+  const ef=[r*70,0,0], ek=[r*140,0,0];
+  for(const y of[15,BR-15-P.b]) box("feder",r<0?x0-P.t:x0, r<0?x0:x0+P.t, y,y+P.b, Z1,Z2o, ef);
+  const a=r<0?x0-P.t-P.kl:x0+P.t;
+  for(const z of[Z1,Z2]){ box("feder",a,a+P.kl,0,BR,z,z+pr,ek);
+    for(const y of[7.5,47.5,BR-47.5,BR-7.5]) zyl("feder",0,[r<0?a-4:a+P.kl,y,z+10],4,4.2,ek,12); }
+}
+// Zellen Auftrieb mit Distanzstücken
+const zellenA=[];
+for(const x of[P.xZ,LR-P.xZ])for(const vorn of[true,false]){
+  const y0=vorn?2.5:BR-2.5-P.zl, fest=vorn?y0:y0+P.zl-15, frei=vorn?y0+P.zl-15:y0;
+  const x0=x-P.zq/2, x1=x+P.zq/2;
+  box("zelleA",x0,x1,fest,fest+15,Z2o,ZC); box("zelleA",x0,x1,y0,y0+P.zl,ZC,ZCo); box("zelleA",x0,x1,frei,frei+15,ZCo,ZM);
+  const ym=y0+P.zl/2;
+  zyl("zelleA",2,[x,vorn?ym+P.za/2:ym-P.za/2,ZM-1],1.5,4.5);   // Auflagepunkt
+  zellenA.push([x,vorn?ym+P.za/2:ym-P.za/2]);
+}
+// Widerstandszelle, Winkel, Schubstange
+const xW=P.xQ1+6, yFrei=BR/2, yFest=yFrei-P.za, yW0=yFrei+5-P.zl, zW=Z1o+25, zS=zW+P.zq/2;
+box("zelleW",xW,xW+4,90,190,Z1o,Z1o+45);                      // Winkel unten
+box("zelleW",P.xQ1,xW,90,190,Z1o,Z1o+4);
+box("zelleW",xW+4,xW+4+P.ds,yFest-7.5,yFest+7.5,zW,zW+P.zq);   // Distanz
+box("zelleW",xW+4+P.ds,xW+4+P.ds+P.zq,yW0,yW0+P.zl,zW,zW+P.zq);
+zyl("zelleW",0,[xW+4+P.ds+P.zq,yFest,zS],4,4.2);
+box("zwischen",P.xQ2,P.xQ2+4,130,190,Z1o+10,Z2);              // hängender Winkel
+box("zwischen",P.xQ2,P.xQ2+pr,130,190,Z2-4,Z2);
+const xS0=xW+4+P.ds-3, xS1=P.xQ2+10;
+zyl("stange",0,[xS0,yFrei,zS],xS1-xS0,1.5);
+for(const x of[xS0+.5,xW+4+P.ds+P.zq,P.xQ2-2.5,P.xQ2+4]) zyl("stange",0,[x,yFrei,zS],2.5,3.2,null,6);
+// Anschläge: x-Anschlag, unten (4), oben (2)
+const zA=Z1o+17, yA=175;
+zyl("anschlag",0,[xW-6,yA,zA],P.xQ2+12-(xW-6),2.5);
+zyl("anschlag",0,[xW-4,yA,zA],4,4.6,null,6);
+for(const x of[P.xQ2-4-P.sx,P.xQ2+4+P.sx]) zyl("anschlag",0,[x,yA,zA],4,4.6,null,6);
+for(const x of[80,LR-80])for(const y of[10,BR-10]){ zyl("anschlag",2,[x,y,Z2o+.3],ZMo-Z2o-.3,2.5); zyl("anschlag",2,[x,y,ZM-4],4,4.6,null,6); }
+for(const y of[10,BR-10]){ zyl("anschlag",2,[LR/2,y,Z2o],ZMo-4-Z2o,2.5); zyl("anschlag",2,[LR/2,y,ZMo-4],4,4.5); }   // Kopf in 5-mm-Senkung, 1 mm Spalt
+// Messplatte, Halter, Flügel
+const yH=(BR-P.BH)/2, mitte=BR/2;
+box("platte",0,P.LH,yH,yH+P.BH,ZM,ZMo);
+box("halter",0,P.LH,yH,yH+P.BH,ZMo,ZH);
+const w1=mitte-P.fb/2-P.tW, w2=mitte+P.fb/2;
+box("halter",0,P.LH,w1,w1+P.tW,ZH,ZH+P.hW); box("halter",0,P.LH,w2,w2+P.tW,ZH,ZH+P.hW);
+const xV=(P.LH-P.fc)/2, xA=xV+0.3*P.fc, zA2=ZH+P.hA;
+{ const oben=[],unten=[];                                       // vereinfachtes gewölbtes Profil
+  for(let i=0;i<=16;i++){const s=(1-Math.cos(Math.PI*i/16))/2, x=xV+s*P.fc;
+    const dicke=0.6*(0.2969*Math.sqrt(s)-0.126*s-0.3516*s*s+0.2843*s**3-0.1036*s**4)*P.fc;
+    const wolb=0.05*P.fc*4*s*(1-s)-0.012*P.fc;
+    oben.push([x,mitte-P.fb/2,zA2+wolb+dicke]); unten.push([x,mitte-P.fb/2,zA2+wolb-dicke]); }
+  prisma("fluegel",[...oben,...unten.slice(1,-1).reverse()],[0,P.fb,0],null,false);
+}
+box("fluegel",xA-P.achse/2,xA+P.achse/2,w1-8,w2+P.tW+8,zA2-P.achse/2,zA2+P.achse/2);
+
+/* ===== Maße: [Gruppe, Punkt A, Punkt B, Versatz, Text, Schlüssel für Annahme, Detail?] ===== */
+const f=v=>String(v).replace(".",",");
+const M=[
+ ["grund",  [0,0,Z1],[LR,0,Z1],[0,-55,-25], "L_R "+f(LR),"LR"],
+ ["grund",  [LR,0,Z1],[LR,BR,Z1],[55,0,-25], "B_R "+f(BR),"BR"],
+ ["platte", [0,0,0],[0,0,ZMo],[-75,-20,0], "H_W "+f(P.HW),"HW"],
+ ["feder",  [0,15,Z1o],[0,15,Z2],[-35,-15,0], "Feder frei "+f(P.L),null],
+ ["halter", [0,yH,ZH+P.hW],[P.LH,yH,ZH+P.hW],[0,-10,40], "L_H "+f(P.LH),"LH"],
+ ["halter", [P.LH,yH,ZMo],[P.LH,yH+P.BH,ZMo],[60,0,15], "B_H "+f(P.BH),"BH"],
+ ["fluegel",[xV+P.fc,mitte-P.fb/2,zA2],[xV+P.fc,mitte+P.fb/2,zA2],[90,0,0], "Flügel "+f(P.fb),null],
+ ["fluegel",[xV,mitte-P.fb/2,zA2],[xV+P.fc,mitte-P.fb/2,zA2],[0,-45,-30], "Tiefe "+f(P.fc),null],
+
+ ["fuss",   [LR-30,10,0],[LR-30,10,Z1],[70,-15,0], "Fuß "+f(P.hF),"hF",1],
+ ["grund",  [LR,0,Z1],[LR,0,Z1o],[35,-15,0], "Profil "+f(pr),null,1],
+ ["feder",  [0,15,Z1],[0,15+P.b,Z1],[-45,0,-20], "b "+f(P.b)+" · t "+f(P.t),null,1],
+ ["feder",  [LR,BR,Z1],[LR,BR,Z2o],[40,25,0], "Streifen "+f(Z2o-Z1),null,1],
+ ["zelleA", [P.xZ,2.5,ZCo],[P.xZ,2.5+P.zl,ZCo],[-32,0,15], "Zelle "+f(P.zl)+" × "+f(P.zq)+" × "+f(P.zq),null,1],
+ ["zelleA", [P.xZ,10,ZC],[P.xZ,10+P.za,ZC],[35,0,-3], "Loch "+f(P.za),"za",1],
+ ["zelleA", [zellenA[0][0],zellenA[0][1],ZM],[zellenA[2][0],zellenA[2][1],ZM],[0,28,22], "Auflager "+f(LR-2*P.xZ),null,1],
+ ["zelleA", [zellenA[2][0],zellenA[2][1],ZM],[zellenA[3][0],zellenA[3][1],ZM],[28,0,22], "Auflager "+f(Math.abs(zellenA[3][1]-zellenA[2][1])),null,1],
+ ["grund",  [0,BR,Z1o],[P.xQ1,BR,Z1o],[0,35,0], "Querholm unten "+f(P.xQ1),null,1],
+ ["zwischen",[0,BR,Z2o],[P.xQ2,BR,Z2o],[0,35,0], "Querholm oben "+f(P.xQ2),null,1],
+ ["platte", [P.LH,yH,ZM],[P.LH,yH,ZMo],[35,-30,0], "Platte "+f(P.dM),null,1],
+ ["halter", [0,yH,ZMo],[0,yH,ZH],[-35,-30,0], "Grundplatte "+f(P.dH),"dH",1],
+ ["halter", [P.LH,yH+P.BH,ZH],[P.LH,yH+P.BH,ZH+P.hW],[40,20,0], "Wand "+f(P.hW),"hW",1],
+ ["fluegel",[xA,w1-8,ZH],[xA,w1-8,zA2],[-10,-40,0], "Achse h_A "+f(P.hA),"hA",1]
+].map(m=>({g:m[0],a:m[1],b:m[2],o:m[3],text:m[4],an:m[5]&&ANNAHMEN.has(m[5]),det:!!m[6]}));
+// H_W reicht vom Boden zur Plattenoberkante: oberer Punkt folgt der Platte
+M[2].g="fuss"; M[2].g2="platte";
+
+/* ===== WebGL ===== */
+const cv=document.getElementById("gl"), ov=document.getElementById("ov"), c2=ov.getContext("2d");
+const gl=cv.getContext("webgl",{antialias:true});
+if(!gl){document.body.innerHTML="<p style='padding:20px'>Dieser Browser kann kein WebGL.</p>";throw new Error("kein WebGL");}
+function shader(typ,src){const s=gl.createShader(typ);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const pg=gl.createProgram();
+gl.attachShader(pg,shader(gl.VERTEX_SHADER,`
+attribute vec3 p,n,q; uniform vec3 r,u,ziel,eg; uniform mediump vec3 d;uniform vec2 sk; uniform float ex,heb; varying vec3 nn;
+void main(){vec3 w=p+(eg+q)*ex-ziel; nn=n;
+ gl_Position=vec4(dot(w,r)*sk.x,dot(w,u)*sk.y,-(dot(w,d)+heb)/4000.0,1.0);}`));
+gl.attachShader(pg,shader(gl.FRAGMENT_SHADER,`
+precision mediump float; uniform vec4 farbe; uniform vec3 d,licht; uniform float flach; varying vec3 nn;
+void main(){ if(flach>0.5){gl_FragColor=farbe;return;}
+ vec3 m=normalize(nn); if(dot(m,d)<0.0)m=-m;
+ float h=0.50+0.38*max(dot(m,licht),0.0)+0.16*max(dot(m,d),0.0);
+ gl_FragColor=vec4(farbe.rgb*h,farbe.a);}`));
+gl.linkProgram(pg);
+if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pg));
+gl.useProgram(pg);
+const loc=n=>gl.getUniformLocation(pg,n);
+const U=Object.fromEntries(["r","u","d","ziel","eg","sk","ex","heb","farbe","licht","flach"].map(n=>[n,loc(n)]));
+const A=["p","n","q"].map(n=>gl.getAttribLocation(pg,n));
+function puffer(arr){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return {b,n:arr.length/9};}
+for(const g of GR){g.bf=puffer(g.v);g.bk=puffer(g.k);}
+function binde(o){gl.bindBuffer(gl.ARRAY_BUFFER,o.b);A.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,36,i*12);});}
+
+/* ===== Kamera (Parallelprojektion) ===== */
+const cam={az:-60,el:24,s:1,ziel:[150,150,200]};
+let ex=0, W=0, H=0;
+function basis(){const a=cam.az*Math.PI/180,e=cam.el*Math.PI/180;
+  const d=[Math.cos(e)*Math.cos(a),Math.cos(e)*Math.sin(a),Math.sin(e)], r=[-Math.sin(a),Math.cos(a),0];
+  return {d,r,u:cross(d,r)};}
+function schirm(p,B){const w=sub(p,cam.ziel);return [W/2+dot(w,B.r)*cam.s, H/2-dot(w,B.u)*cam.s];}
+function einpassen(){
+  const B=basis(); let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  const nimm=p=>{const v=[dot(p,B.r),dot(p,B.u),dot(p,B.d)];for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],v[i]);mx[i]=Math.max(mx[i],v[i]);}};
+  for(const g of GR){if(!g.an)continue;for(let i=0;i<g.v.length;i+=9)nimm([0,1,2].map(k=>g.v[i+k]+(g.e[k]+g.v[i+6+k])*ex));}
+  if(document.getElementById("mass").checked)for(const m of sichtbareMasse()){const[a,b]=massPunkte(m);nimm(add(a,m.o));nimm(add(b,m.o));}
+  if(mn[0]>mx[0])return;
+  const c=[0,1,2].map(i=>(mn[i]+mx[i])/2);
+  cam.ziel=add(add(mul(B.r,c[0]),mul(B.u,c[1])),mul(B.d,c[2]));
+  // freie Fläche zwischen den Bedienfeldern
+  const o=document.getElementById("views").getBoundingClientRect().bottom, un=H-document.getElementById("unten").getBoundingClientRect().top;
+  const pl=document.getElementById("parts"), re=(pl.classList.contains("zu")||W<700)?0:pl.offsetWidth+8;
+  const fw=Math.max(W-re-110,100), fh=Math.max(H-o-un-30,100);
+  cam.s=Math.min(fw/(mx[0]-mn[0]||1), fh/(mx[1]-mn[1]||1));
+  cam.ziel=add(cam.ziel,add(mul(B.r,(re/2)/cam.s),mul(B.u,((o-un)/2)/cam.s)));
+}
+const sichtbareMasse=()=>{const det=document.getElementById("detail").checked;
+  return M.filter(m=>(det||!m.det)&&G[m.g].an&&(!m.g2||G[m.g2].an));};
+function massPunkte(m){const e=mul(G[m.g].e,ex), e2=m.g2?mul(G[m.g2].e,ex):e;
+  const q=m.g==="feder"?[m.a[0]<LR/2?-70*ex:70*ex,0,0]:[0,0,0];
+  return [add(add(m.a,e),q),add(add(m.b,e2),q)];}
+
+function zeichne(){
+  const B=basis(), dpr=Math.min(window.devicePixelRatio||1,2);
+  gl.viewport(0,0,cv.width,cv.height); gl.clearColor(.933,.945,.957,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.uniform3fv(U.r,B.r);gl.uniform3fv(U.u,B.u);gl.uniform3fv(U.d,B.d);gl.uniform3fv(U.ziel,cam.ziel);
+  gl.uniform2f(U.sk,2*cam.s/W,2*cam.s/H);gl.uniform1f(U.ex,ex);
+  gl.uniform3fv(U.licht,norm(add(add(mul(B.d,.5),mul(B.r,-.4)),mul(B.u,.8))));
+  const durch=g=>g.alpha!==undefined;
+  for(const pass of[false,true]){
+    if(pass){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);}
+    for(const g of GR){ if(!g.an||durch(g)!==pass)continue;
+      gl.uniform3fv(U.eg,g.e);
+      binde(g.bf);gl.uniform1f(U.flach,0);gl.uniform1f(U.heb,0);gl.uniform4f(U.farbe,...g.c,g.alpha??1);gl.drawArrays(gl.TRIANGLES,0,g.bf.n);
+      binde(g.bk);gl.uniform1f(U.flach,1);gl.uniform1f(U.heb,.6);gl.uniform4f(U.farbe,.08,.1,.14,pass?.5:1);gl.drawArrays(gl.LINES,0,g.bk.n);
+    }
+  }
+  gl.disable(gl.BLEND);gl.depthMask(true);
+  // Maße
+  c2.setTransform(dpr,0,0,dpr,0,0); c2.clearRect(0,0,W,H);
+  if(!document.getElementById("mass").checked)return;
+  c2.font="600 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
+  const belegt=[], texte=[];
+  for(const m of sichtbareMasse()){
+    const [a,b]=massPunkte(m), pa=schirm(a,B), pb=schirm(b,B), qa=schirm(add(a,m.o),B), qb=schirm(add(b,m.o),B);
+    const dx=qb[0]-qa[0], dy=qb[1]-qa[1], len=Math.hypot(dx,dy), voll=Math.hypot(...sub(b,a))*cam.s;
+    if(len<14||len<0.3*voll)continue;                        // in dieser Ansicht stark verkürzt
+    const farbe=m.an?"#a3157e":"#1b2430";
+    c2.strokeStyle=farbe; c2.lineWidth=.7; c2.globalAlpha=.55; c2.beginPath();
+    c2.moveTo(...pa);c2.lineTo(...qa);c2.moveTo(...pb);c2.lineTo(...qb);c2.stroke();
+    c2.globalAlpha=1;c2.lineWidth=1.3;c2.beginPath();c2.moveTo(...qa);c2.lineTo(...qb);c2.stroke();
+    const ux=dx/len,uy=dy/len; c2.fillStyle=farbe;
+    for(const[p,s]of[[qa,1],[qb,-1]]){c2.beginPath();c2.moveTo(p[0],p[1]);
+      c2.lineTo(p[0]+s*(8*ux)-3*uy,p[1]+s*(8*uy)+3*ux);c2.lineTo(p[0]+s*(8*ux)+3*uy,p[1]+s*(8*uy)-3*ux);c2.fill();}
+    texte.push({x:(qa[0]+qb[0])/2,y:(qa[1]+qb[1])/2,t:m.text+(m.an?" *":""),farbe});
+  }
+  for(const t of texte){                                      // Beschriftungen ohne Überlappung
+    const w=c2.measureText(t.t).width+10, h=18; let x=t.x,y=t.y;
+    for(let i=0;i<14;i++){const k=(i%2?1:-1)*Math.ceil(i/2)*(h+1); y=t.y+k;
+      if(!belegt.some(o=>Math.abs(o.x-x)<(o.w+w)/2&&Math.abs(o.y-y)<h))break;}
+    belegt.push({x,y,w});
+    c2.fillStyle="#fffffff0";c2.strokeStyle=t.farbe;c2.lineWidth=.6;
+    c2.beginPath();c2.rect(x-w/2,y-h/2,w,h);c2.fill();c2.stroke();
+    c2.fillStyle=t.farbe;c2.fillText(t.t,x,y+.5);
+  }
+}
+let wartet=false; const neu=()=>{if(!wartet){wartet=true;requestAnimationFrame(()=>{wartet=false;zeichne();});}};
+function groesse(){const dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  for(const c of[cv,ov]){c.width=W*dpr;c.height=H*dpr;} einpassen(); neu();}
+
+/* ===== Bedienung ===== */
+const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[-90,0],oben:[-90,90]};
+const knoepfe=[...document.querySelectorAll("[data-v]")];
+function ansicht(v){[cam.az,cam.el]=ANSICHT[v];knoepfe.forEach(k=>k.classList.toggle("on",k.dataset.v===v));einpassen();neu();}
+knoepfe.forEach(k=>k.onclick=()=>ansicht(k.dataset.v));
+const liste=document.getElementById("parts");
+for(const g of [...GR].sort((a,b)=>b.e[2]-a.e[2])){
+  const l=document.createElement("label");
+  l.innerHTML=`<input type="checkbox" checked data-g="${g.id}"><span class="farbe" style="background:rgb(${g.c.map(v=>v*255|0)})"></span>${g.name}`;
+  l.firstChild.onchange=e=>{g.an=e.target.checked;neu();}; liste.appendChild(l);
+}
+if(innerWidth<700)liste.classList.add("zu");
+document.getElementById("teileKnopf").onclick=()=>{liste.classList.toggle("zu");einpassen();neu();};
+document.getElementById("mass").onchange=neu; document.getElementById("detail").onchange=neu;
+document.getElementById("ex").oninput=e=>{ex=e.target.value/100;einpassen();neu();};
+
+const zeiger=new Map();
+function verschiebe(dx,dy){const B=basis();cam.ziel=add(cam.ziel,add(mul(B.r,-dx/cam.s),mul(B.u,dy/cam.s)));}
+function zoom(faktor,x,y){const B=basis(),vor=cam.s;cam.s=Math.min(60,Math.max(.15,cam.s*faktor));
+  const k=1/vor-1/cam.s; cam.ziel=add(cam.ziel,add(mul(B.r,(x-W/2)*k),mul(B.u,-(y-H/2)*k)));}
+cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}
+  zeiger.set(e.pointerId,{x:e.clientX,y:e.clientY,schieb:e.button===2||e.button===1||e.shiftKey});});
+cv.addEventListener("pointermove",e=>{const z=zeiger.get(e.pointerId);if(!z)return;
+  const dx=e.clientX-z.x,dy=e.clientY-z.y;
+  if(zeiger.size===1){ if(z.schieb)verschiebe(dx,dy);
+    else{cam.az-=dx*.4;cam.el=Math.max(-90,Math.min(90,cam.el+dy*.4));knoepfe.forEach(k=>k.classList.remove("on"));} }
+  else if(zeiger.size===2){const o=[...zeiger].find(([id])=>id!==e.pointerId)[1];
+    const alt=Math.hypot(z.x-o.x,z.y-o.y), jetzt=Math.hypot(e.clientX-o.x,e.clientY-o.y);
+    verschiebe(dx/2,dy/2); if(alt>5)zoom(jetzt/alt,(e.clientX+o.x)/2,(e.clientY+o.y)/2);}
+  z.x=e.clientX;z.y=e.clientY;neu();});
+for(const n of["pointerup","pointercancel"])cv.addEventListener(n,e=>zeiger.delete(e.pointerId));
+cv.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);neu();},{passive:false});
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("gesturestart",e=>e.preventDefault());
+addEventListener("resize",groesse);
+W=innerWidth;H=innerHeight;groesse();ansicht("schraeg");
+</script>
+</body>
+</html>
