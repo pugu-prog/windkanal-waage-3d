@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windkanal-Waage – Trägerplatine</title>
+<style>:root{--bg:#f4f6f8;--karte:#fff;--ink:#1b2430;--leise:#566273;--line:#d3d9e0;--akt:#1f5fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--karte:#1b222b;--ink:#e8edf3;--leise:#a3b0c0;--line:#2f3947;--akt:#7db3f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.8em 0 .5em}
+a{color:var(--akt)}.leise{color:var(--leise)}code{font-size:.9em;overflow-wrap:anywhere}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--karte)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.karte{display:block;background:var(--karte);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
+.karte:hover{border-color:var(--akt)}.karte b{display:block;color:var(--akt)}.karte span{font-size:.9rem;color:var(--leise)}
+.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}
+/* Flow-Lisboa-Sonnenpunkt: eigener Platz rechts unten */
+#sonne{position:fixed;right:4px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}</style>
+</head><body><main>
+<p><a href="index.html">← Zur Projektübersicht</a></p>
+<h1>Trägerplatine v0.1</h1>
+<p class="leise">Entwurf, Stand 28.11.2026</p>
+<p>Fertige Module werden aufgesteckt, gelötet werden nur bedrahtete Teile. <b>Noch nicht bestellen:</b> Es wurde nichts gebaut, die Größe (168 × 104 mm) ist vorläufig, und die 1:1-Passprobe mit echten Teilen steht aus. Die automatischen Prüfungen in KiCad (ERC, DRC) melden keine Verstöße; sie prüfen nicht, ob die gekauften Teile passen.</p>
+<p><img src="docs/platine/oben.png" alt="Bestückungsseite der Trägerplatine, ohne aufgesteckte Module" style="width:100%;height:auto;background:#fff;border-radius:12px"></p>
+<div class="karten">
+<a class="karte" href="docs/platine/Schaltplan_Netzliste.pdf"><b>Schaltplan (PDF)</b><span>Schaltplan A4 und Netzliste Stift zu Stift</span></a>
+<a class="karte" href="docs/platine/Bestueckungsliste.pdf"><b>Bestückungsliste (PDF)</b><span>Teile, Quellen, Preise, Richtpreis Fertigung</span></a>
+<a class="karte" href="docs/platine/Loetanleitung.pdf"><b>Löten und Prüfen (PDF)</b><span>Anleitung mit Messprotokoll</span></a>
+<a class="karte" href="docs/platine/Passprobe_1zu1.pdf"><b>Passprobe 1:1 (PDF)</b><span>In 100 % drucken und Teile auflegen</span></a>
+<a class="karte" href="docs/platine/waage_traeger_v0.1_gerber.zip"><b>Fertigungsdaten (ZIP)</b><span>Gerber und Bohrdaten</span></a>
+<a class="karte" href="docs/platine/waage_traeger_v0.1_kicad.zip"><b>KiCad-Projekt (ZIP)</b><span>Zum Ändern mit KiCad 10</span></a>
+<a class="karte" href="docs/platine/Netzliste.csv"><b>Netzliste (CSV)</b><span>Als Tabelle</span></a>
+<a class="karte" href="docs/platine/pruef_i2c.ino"><b>Prüfprogramm</b><span>Sucht die Bausteine auf der Platine, nie übersetzt</span></a>
+</div>
+</main><div id="sonne" aria-hidden="true"></div></body></html>
