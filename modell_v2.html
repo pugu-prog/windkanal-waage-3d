@@ -45,6 +45,7 @@
   <button data-v="seite">Seite</button>
   <button data-v="oben">Oben</button>
   <button data-v="unten">Unten</button>
+  <button data-v="verbindung">Verbindung</button>
   <button id="dreh">⟳ Drehen</button>
   <label><input type="checkbox" id="mass" checked> Maße</label>
   <label><input type="checkbox" id="detail"> Detailmaße</label>
@@ -58,6 +59,7 @@
   <label>Explosion <input type="range" id="ex" min="0" max="100" value="0"></label>
   <small><b>Version 2 „hängend“, Entwurf, Stand 01.12.2026.</b> Maße in mm. <span class="a">violett mit * = Annahme</span>, noch nicht gemessen.<br>
   <span id="zlegende" hidden><b>Zellen 1–4: Auftrieb, 5: Widerstand.</b> vorn = Anströmseite, links/rechts in Windrichtung gesehen.<br></span>
+  <span id="vlegende" hidden><b>Verbindung:</b> Messplatte, Stangen, Halter und Flügel sind ein starres Teil. Es liegt oben auf den 4 Zellen. Ein Teil des Gestells ist ausgeblendet.<br></span>
   Drehen: ziehen / 1 Finger / Pfeiltasten · Zoom: Mausrad / 2 Finger · Verschieben: Rechtsklick oder Umschalt + ziehen / 2 Finger</small>
 </div>
 
@@ -117,7 +119,8 @@ const GR = [
  {id:"platte", name:"Messplatte",            c:[.82,.64,.40], e:[0,0,340]},
  {id:"gewinde",name:"4 Gewindestangen M6",   c:[.90,.45,.05], e:[-330,0,60]},
  {id:"deckel", name:"Kanaldeckel",           c:[.72,.55,.34], e:[0,0,-170], alpha:.45},
- {id:"halter", name:"Profilhalter (kopfüber)", c:[.55,.76,.88], e:[0,0,-330], alpha:.28},
+ {id:"halterG",name:"Halter: Grundplatte (oben)", c:[.20,.22,.26], e:[0,0,-330]},
+ {id:"halter", name:"Halter: Plexiglaswände", c:[.55,.76,.88], e:[0,0,-330], alpha:.32},
  {id:"fluegel",name:"Flügel + Achse",        c:[.92,.92,.88], e:[0,0,-330]},
  {id:"kanal",  name:"Kanal: Boden, Rückwand, Decke", c:[.66,.62,.55], e:[0,0,-720], alpha:.5}
 ];
@@ -202,9 +205,10 @@ box("platte",0,P.LH,yH,yH+P.BH,ZM,ZMo);
 const STANGEN=[];
 for(const x of[P.LR/2-P.ax/2,P.LR/2+P.ax/2])for(const y of[mitte-P.ay/2,mitte+P.ay/2]){
   STANGEN.push([x,y]); zyl("gewinde",2,[x,y,zRu],zRo-zRu,P.dR/2);
-  zyl("gewinde",2,[x,y,ZMo],6,5.8,null,6); zyl("gewinde",2,[x,y,ZHu-6],6,5.8,null,6); }
+  for(const [z,r] of [[ZMo,1],[ZM,-1],[ZHo,1],[ZHu,-1]]){            // Fläche, Richtung von der Platte weg
+    zyl("gewinde",2,[x,y,r>0?z:z-1.6],1.6,9); zyl("gewinde",2,[x,y,r>0?z+1.6:z-6.6],5,5.8,null,6); } }
 // Halter kopfüber, Flügel
-box("halter",0,P.LH,yH,yH+P.BH,ZHu,ZHo);
+box("halterG",0,P.LH,yH,yH+P.BH,ZHu,ZHo);
 const w1=mitte-P.fb/2-P.tW, w2=mitte+P.fb/2;
 box("halter",0,P.LH,w1,w1+P.tW,ZHu-P.hW,ZHu); box("halter",0,P.LH,w2,w2+P.tW,ZHu-P.hW,ZHu);
 const xV=(P.LH-P.fc)/2, xA=xV+0.3*P.fc, zA2=zFl;
@@ -252,12 +256,12 @@ const M=[
  ["platte", [0,0,0],[0,0,ZMo],[-75,-20,0], "H_W "+f(P.HW),"HW"],
  ["feder",  [0,15,Z1o],[0,15,Z2],[-35,-15,0], "Feder frei "+f(P.L),null],
  ["halter", [0,yH,ZHu-P.hW],[P.LH,yH,ZHu-P.hW],[0,-10,-40], "L_H "+f(P.LH),"LH"],
- ["halter", [P.LH,yH,ZHu],[P.LH,yH+P.BH,ZHu],[60,0,-15], "B_H "+f(P.BH),"BH"],
+ ["halterG",[P.LH,yH,ZHu],[P.LH,yH+P.BH,ZHu],[60,0,-15], "B_H "+f(P.BH),"BH"],
  ["fluegel",[xV+P.fc,mitte-P.fb/2,zA2],[xV+P.fc,mitte+P.fb/2,zA2],[90,0,0], "Flügel "+f(P.fb),null],
  ["fluegel",[xV,mitte-P.fb/2,zA2],[xV+P.fc,mitte-P.fb/2,zA2],[0,-45,-30], "Tiefe "+f(P.fc),null],
  ["gewinde",[STANGEN[0][0],STANGEN[0][1],zRo],[STANGEN[2][0],STANGEN[2][1],zRo],[0,-110,45], "Stangen längs "+f(P.ax),"ax"],
  ["gewinde",[STANGEN[2][0],STANGEN[2][1],zRo],[STANGEN[3][0],STANGEN[3][1],zRo],[110,0,45], "Stangen quer "+f(P.ay),"ay"],
- ["gewinde",[STANGEN[0][0],STANGEN[0][1],zRu],[STANGEN[0][0],STANGEN[0][1],zRo],[-150,-70,0], "Stange M6 × 250 (sichtbar "+f(Math.round(zRo-zRu))+")","lSt"],
+ ["gewinde",[STANGEN[0][0],STANGEN[0][1],zRu],[STANGEN[0][0],STANGEN[0][1],zRo],[-150,-70,0], "4 Stangen M6: Messplatte–Halter, je 250","lSt"],
  ["fluegel",[kx1-120,mitte,zA2],[kx1-120,mitte,zRef],[0,0,0], "h ≈ "+f(Math.round(zRef-zFl))+" (Zellen–Flügelachse)","h"],
  ["kanal",  [kx1,ky0,zB],[kx1,ky0,-P.dD],[45,-20,0], "H_K "+f(P.HK),"HK"],
  ["kanal",  [kx1,ky0,zB],[kx1,ky1,zB],[45,0,-30], "B_K "+f(P.BK),"BK"],
@@ -279,7 +283,7 @@ const M=[
  ["grund",  [0,BR,Z1o],[P.xQ1,BR,Z1o],[0,35,0], "Querholm unten "+f(P.xQ1),null,1],
  ["zwischen",[0,BR,Z2o],[P.xQ2,BR,Z2o],[0,35,0], "Querholm oben "+f(P.xQ2),null,1],
  ["platte", [P.LH,yH,ZM],[P.LH,yH,ZMo],[35,-30,0], "Platte "+f(P.dM),null,1],
- ["halter", [0,yH,ZHu],[0,yH,ZHo],[-35,-30,0], "Grundplatte "+f(P.dH),"dH",1],
+ ["halterG",[0,yH,ZHu],[0,yH,ZHo],[-35,-30,0], "Grundplatte "+f(P.dH),"dH",1],
  ["halter", [P.LH,yH+P.BH,ZHu-P.hW],[P.LH,yH+P.BH,ZHu],[40,20,0], "Wand "+f(P.hW),"hW",1],
  ["fluegel",[xA,w1-8,zA2],[xA,w1-8,ZHu],[-10,-40,0], "Achse h_A "+f(P.hA),"hA",1]
 ].map(m=>({g:m[0],a:m[1],b:m[2],o:m[3],text:m[4],an:m[5]&&ANNAHMEN.has(m[5]),det:!!m[6]}));
@@ -363,6 +367,7 @@ function zeichne(){
   c2.setTransform(dpr,0,0,dpr,0,0); c2.clearRect(0,0,W,H);
   if(document.getElementById("mass").checked)zeichneMasse(B);
   if(document.getElementById("zname").checked)zeichneZellen(B);
+  if(verbindung)zeichneNamen(B);
 }
 function zeichneMasse(B){
   c2.font="600 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
@@ -415,12 +420,29 @@ function zeichneZellen(B){
     c2.beginPath();c2.moveTo(...b);c2.lineTo(b[0]-10*ux-5*uy,b[1]-10*uy+5*ux);c2.lineTo(b[0]-10*ux+5*uy,b[1]-10*uy-5*ux);c2.fill();
     c2.fillText("Wind",(a[0]+b[0])/2,(a[1]+b[1])/2-11);}
 }
+/* ===== Ansicht „Verbindung“: Namen der Teile ===== */
+let verbindung=false;
+const NAMEN=[
+  {g:"platte", p:[LR/2,BR/2,ZMo],        dy:-28, t:"Messplatte, auf 4 Zellen"},
+  {g:"gewinde",p:[LR/2,BR/2,(Z1o+Z2)/2], dy:0,   t:"4 Stangen M6", arme:true},
+  {g:"halterG",p:[LR/2,BR/2,ZHu],        dy:30,  t:"Grundplatte Halter"},
+  {g:"fluegel",p:[LR/2,BR/2,zFl],        dy:38,  t:"Flügel"}];
+function zeichneNamen(B){
+  c2.font="700 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
+  for(const n of NAMEN){ if(!G[n.g].an)continue;
+    const e=mul(G[n.g].e,ex), s=schirm(add(n.p,e),B), x=s[0], y=s[1]+n.dy, w=c2.measureText(n.t).width+14, h=22;
+    c2.strokeStyle="#1b2430";c2.lineWidth=1.2;c2.beginPath();
+    if(n.arme){ for(const [rx,ry] of STANGEN){const q=schirm(add([rx,ry,n.p[2]],e),B);c2.moveTo(x,y);c2.lineTo(...q);} }
+    else {c2.moveTo(...s);c2.lineTo(x,y);}
+    c2.stroke(); c2.fillStyle="#1b2430";c2.fillRect(x-w/2,y-h/2,w,h);c2.fillStyle="#fff";c2.fillText(n.t,x,y+.5);
+  }
+}
 let wartet=false; const neu=()=>{if(!wartet){wartet=true;requestAnimationFrame(()=>{wartet=false;zeichne();});}};
 function groesse(){const dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   for(const c of[cv,ov]){c.width=W*dpr;c.height=H*dpr;} passen(); neu();}
 
 /* ===== Bedienung ===== */
-const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[-90,0],oben:[-90,90],unten:[-90,-90]};
+const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[-90,0],oben:[-90,90],unten:[-90,-90],verbindung:[-104,9]};
 const el=id=>document.getElementById(id);
 const legende=()=>{el("zlegende").hidden=!el("zname").checked;};
 /* Automatisches Drehen um die senkrechte Achse */
@@ -449,13 +471,20 @@ function drehen(){
   el("dreh").classList.add("on");el("dreh").textContent="■ Stopp";
 }
 const knoepfe=[...document.querySelectorAll("[data-v]")];
-let vorher=null;                       // Häkchen vor der Ansicht von unten
-const VERDECKT=["haube","deckel","halter","fluegel","kanal","gewinde"];   // beim Blick von unten ausgeblendet
+let vorher=null;                       // Häkchen vor einer Sonderansicht
+const VERDECKT=["haube","deckel","halterG","halter","fluegel","kanal","gewinde"];   // beim Blick von unten ausgeblendet
+const SONDER={ unten:{aus:VERDECKT,zname:true},
+  verbindung:{aus:["haube","fuss","grund","feder","zelleW","stange","anschlag","kanal"],zname:false} };
 const haken=()=>{document.querySelectorAll("[data-g]").forEach(c=>c.checked=G[c.dataset.g].an);el("haube").checked=G.haube.an;};
 function ansicht(v){
   stoppe(); const m=el("mass"), z=el("zname");
-  if(v==="unten"){if(!vorher)vorher=[m.checked,z.checked,VERDECKT.map(i=>G[i].an)];m.checked=false;z.checked=true;VERDECKT.forEach(i=>G[i].an=false);}
-  else if(vorher){[m.checked,z.checked]=vorher;VERDECKT.forEach((i,k)=>G[i].an=vorher[2][k]);vorher=null;}
+  if(vorher){[m.checked,z.checked]=vorher.h;vorher.aus.forEach(([i,an])=>G[i].an=an);vorher=null;}
+  const s=SONDER[v];
+  if(s){vorher={h:[m.checked,z.checked],aus:s.aus.map(i=>[i,G[i].an])};m.checked=false;z.checked=s.zname;s.aus.forEach(i=>G[i].an=false);}
+  verbindung=v==="verbindung";
+  G.zwischen.alpha=verbindung?.25:undefined;              // Zwischenrahmen durchscheinend
+  if(verbindung)["platte","zelleA","zwischen","gewinde","halterG","halter","fluegel","deckel"].forEach(i=>G[i].an=true);
+  el("vlegende").hidden=!verbindung;
   haken();legende();[cam.az,cam.el]=ANSICHT[v];knoepfe.forEach(k=>k.classList.toggle("on",k.dataset.v===v));einpassen();neu();}
 knoepfe.forEach(k=>k.onclick=()=>ansicht(k.dataset.v));
 const liste=document.getElementById("parts");
