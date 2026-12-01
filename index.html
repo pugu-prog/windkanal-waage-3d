@@ -18,19 +18,31 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 #sonne{position:fixed;right:4px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}</style>
 </head><body><main>
 <h1>Windkanal-Waage</h1>
-<p class="leise">Selbstbau-Waage für Auftrieb und Widerstand an Flügelprofilen · Entwurf, Stand 28.11.2026</p>
-<p>4 Wägezellen messen den Auftrieb, eine 5. den Widerstand. Ein ESP32 soll die Werte per eigenem WLAN aufs iPad oder iPhone bringen. <b>Gebaut oder bestellt ist noch nichts.</b></p>
+<p class="leise">Selbstbau-Waage für Auftrieb und Widerstand an Flügelprofilen · Entwurf, Stand 01.12.2026</p>
+<p>4 Wägezellen messen den Auftrieb, eine 5. den Widerstand. Ein ESP32 soll die Werte per eigenem WLAN aufs iPad oder iPhone bringen. Es gibt zwei Bauvarianten. <b>Gebaut oder bestellt ist noch nichts.</b></p>
+<h2>Version 2 „hängend“ (neu)</h2>
+<p>Das Messsystem sitzt über dem Windkanal, der Halter mit dem Profil hängt im Kanal. Maße von Kanal und Halter sind noch angenommen.</p>
 <div class="karten">
-<a class="karte gross" href="modell.html"><b>3D-Modell</b><span>Drehen, zoomen, Maße, Explosionsansicht</span></a>
-<a class="karte" href="konzept.html"><b>Konzept</b><span>Anforderungen, erwartete Kräfte, Lösungen, App, Fahrplan</span></a>
-<a class="karte" href="docs/Messliste.pdf"><b>Messliste (PDF)</b><span>Zum Ausfüllen am Windkanal</span></a>
+<a class="karte gross" href="modell_v2.html"><b>3D-Modell Version 2</b><span>Waage auf dem Deckel, Halter kopfüber, Haube ein- und ausblendbar</span></a>
+<a class="karte" href="konzept_v2.html"><b>Konzept Version 2</b><span>Aufbau, Unterschiede zu Version 1, benötigte Maße</span></a>
+<a class="karte" href="docs/Entwurf_V2.pdf"><b>Entwurf Version 2 (PDF)</b><span>Stangen, Zellenlast, Federn, Deckel, Haube, Kalibrieren</span></a>
+</div>
+<h2>Version 1 „unter dem Halter“</h2>
+<div class="karten">
+<a class="karte gross" href="modell.html"><b>3D-Modell Version 1</b><span>Drehen, zoomen, Maße, Explosionsansicht</span></a>
+<a class="karte" href="docs/Messliste.pdf"><b>Messliste (PDF)</b><span>Zum Ausfüllen am Windkanal (Version 1)</span></a>
 <a class="karte" href="docs/Entwurf_Mechanik.pdf"><b>Entwurf Mechanik (PDF)</b><span>Skizzen, Federrechnung, Anschläge, Montage</span></a>
 <a class="karte" href="stueckliste.html"><b>Stückliste Mechanik</b><span>Teile, Quellen, Preise</span></a>
+</div>
+<h2>Grundlagen und Elektronik (beide Versionen)</h2>
+<div class="karten">
+<a class="karte" href="konzept.html"><b>Konzept</b><span>Anforderungen, erwartete Kräfte, Lösungen, App, Fahrplan</span></a>
 <a class="karte" href="docs/Elektronik_Waage.pdf"><b>Elektronik (PDF)</b><span>Teile, Verdrahtung, Testplan</span></a>
 <a class="karte" href="docs/waage_test_1zelle.ino"><b>Test-Programm</b><span>Arduino-Sketch für den Prototyp mit 1 Zelle, ungetestet</span></a>
 <a class="karte" href="platine.html"><b>Trägerplatine</b><span>Schaltplan, Layout, Fertigungsdaten, Lötanleitung – Entwurf</span></a>
 </div>
 <h2>Was als Nächstes gebraucht wird</h2>
-<ul><li>Messliste ausfüllen: Halter, Messstrecke, Platz unter dem Boden, maximale Windgeschwindigkeit.</li>
+<ul><li>Maße für Version 2: Messstrecke innen, Decke, freie Höhe über dem Kanal, Führung der vorderen Scheibe, Halter.</li>
+<li>Prüfen, ob der Flügel im umgedrehten Halter richtig herum und mit den richtigen Winkeln passt.</li>
 <li>Prototyp mit einer Zelle: Rauschen und Drift testen.</li></ul>
 </main><div id="sonne" aria-hidden="true"></div></body></html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windkanal-Waage – Version 2 „hängend“</title>
+<style>:root{--bg:#f4f6f8;--karte:#fff;--ink:#1b2430;--leise:#566273;--line:#d3d9e0;--akt:#1f5fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--karte:#1b222b;--ink:#e8edf3;--leise:#a3b0c0;--line:#2f3947;--akt:#7db3f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 56px}h1{font-size:1.7rem;margin:.2em 0}h2{font-size:1.15rem;margin:1.8em 0 .5em}
+a{color:var(--akt)}.leise{color:var(--leise)}code{font-size:.9em;overflow-wrap:anywhere}
+.tab{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--karte)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.karten{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.karte{display:block;background:var(--karte);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink)}
+.karte:hover{border-color:var(--akt)}.karte b{display:block;color:var(--akt)}.karte span{font-size:.9rem;color:var(--leise)}
+.gross{grid-column:1/-1;border-width:2px;border-color:var(--akt)}mjx-container{overflow-x:auto;overflow-y:hidden}
+/* Flow-Lisboa-Sonnenpunkt: eigener Platz rechts unten */
+#sonne{position:fixed;right:4px;bottom:11px;width:9px;height:9px;border-radius:50%;background:#e8a33f;pointer-events:none}</style>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<script>window.MathJax={tex:{inlineMath:[["$","$"]]}};</script>
+</head><body><main>
+<p><a href="index.html">← Zur Projektübersicht</a></p>
+<h1>Windkanal-Waage – Version 2 „hängend“ (Stand 01.12.2026, Entwurf)</h1>
+<p><a href="konzept.html">Version 1</a> (Waage unter dem Halter) bleibt bestehen. Diese Seite beschreibt nur die Unterschiede.</p>
+<h2>Entscheidung</h2>
+<p>Besprochen am 01.12.2026 im Windmobile-Team: Das Messsystem sitzt <b>über</b> dem Windkanal (dort ist mehr Platz), der Halter mit dem Profil <b>hängt</b> im Kanal.</p>
+<h2>Aufbau (von oben nach unten)</h2>
+<p>Haube → Messplatte → 4 Wägezellen → Zwischenrahmen + 5. Zelle → 4 Blattfedern → Grundrahmen → Deckel des Kanals → (im Kanal) Halter kopfüber → Flügel.</p>
+<p>Von der Messplatte führen <b>4 Gewindestangen</b> durch den offenen Teil beider Rahmen und durch den Deckel zur Grundplatte des Halters.</p>
+<h2>Was gleich bleibt</h2>
+<ul><li>Messstapel, Wägezellen, Anschläge, Elektronik, Trägerplatine, App. Die Zellen werden in derselben Richtung belastet wie in Version 1; Auftrieb entlastet sie.
+</li><li>Ruhelast je Zelle ca. 0,54 kg (Annahme: Halter 1,5 kg, Platte 0,5 kg, Stangen 0,15 kg).
+</li></ul>
+<h2>Was neu ist</h2>
+<ul><li><b>Stangen:</b> Vorschlag 4 × M6, Lage im Rahmen 160 mm (in Windrichtung) × 140 mm (quer), neben Querholmen und Zellen; im 3D-Modell prüfen. Länge ca. 200 mm bei Halterplatte direkt unter der Decke. Seitliche Nachgiebigkeit unter 1,3 N rechnerisch ca. 0,04 mm.
+</li><li><b>Deckel:</b> Vorschlag neuer, abnehmbarer Deckel mit 4 Löchern, auf dem die Waage steht. So wird die alte Decke nicht zersägt und Version 1 bleibt möglich. Grundrahmen möglichst über den Seitenwänden abstützen.
+</li><li><b>Dichte Haube</b> über der ganzen Waage: Ohne sie strömt Luft durch die Löcher und drückt auf die Messplatte (geschätzt einige Gramm, je nach Geschwindigkeit). Sie darf nichts Bewegliches berühren.
+</li><li><b>Bewegte Masse</b> ca. 2,9 kg (Version 1: 2,7 kg): stehende Federn dann 0,4 mm ($S \approx 5{,}4$, $k \approx 1{,}9\ \mathrm{N/mm}$). Zu prüfen: Zwischenrahmen <b>hängend</b> an 0,3-mm-Federn – kein Knicken, $k \approx 1{,}4\ \mathrm{N/mm}$, also hier weicher, aber aufwendiger.
+</li><li><b>Widerstand wirkt weiter unten:</b> bei $F_W = 1{,}3\ \mathrm{N}$ und $h \approx 0{,}35\ \mathrm{m}$ Moment $M = F_W h \approx 0{,}46\ \mathrm{Nm}$, an den Zellen vorn/hinten ca. $\pm 115\ \mathrm{g}$ je Zelle. In der Summe (Auftrieb) hebt sich das auf; Rest durch Ziehen auf Flügelhöhe prüfen. Nickmoment mit dem neuen $h$ korrigieren.
+</li><li><b>Waagrecht:</b> Kippt die Waage nach dem Tarieren um $0{,}1^\circ$, sind das beim Widerstand bis ca. 5 g. Beim Messen nicht am Kanal abstützen.
+</li><li><b>Schwingungen</b> des Lüfters über die Decke: mit eingeschaltetem Kanal testen.
+</li><li><b>Kalibrieren:</b> Gewichte von oben auf die Messplatte (bequemer); Widerstand mit Faden und Umlenkrolle auf Flügelhöhe im Kanal.
+</li><li><b>Elektronik</b> liegt außen: keine Kabeldurchführung nötig, nur die Schläuche zum Prandtlrohr gehen in den Kanal.
+</li></ul>
+<h2>Ergänzungen aus dem Entwurf (01.12.2026)</h2>
+<ul><li>4 × M6 im Raster 160 × 140 mm sind im Modell kollisionsfrei (mind. ca. 20 mm); Stücke 250 mm (frei ca. 196 mm).
+</li><li>Mit den angenommenen Maßen $h \approx 0{,}30\ \mathrm{m}$.
+</li><li>Empfehlung Federn: <b>stehend, 0,4 mm</b> (wie Version 1).
+</li><li>Die Haube muss befestigt werden (bei angenommenen 100 Pa ca. 12 N) und braucht einen abgedichteten Schlitz für die 5 Zellenkabel.
+</li></ul>
+<h2>Halter</h2>
+<p>Der bestehende Halter wird um 180° gedreht (Grundplatte oben). Offen: Lässt sich der Flügel dann mit der Saugseite nach oben und mit den richtigen Anstellwinkeln einsetzen? Dürfen 4 Löcher in die Grundplatte?</p>
+<h2>Auf den Fotos (22.10.2026, Video)</h2>
+<ul><li>Messstrecke mit abnehmbarer Plexiglasscheibe vorn, flache Holzdecke, darüber freier Raum.
+</li><li>Die Scheibe steht oben offenbar etwas über: Deckel und Haube dürfen sie nicht blockieren (vor Ort prüfen).
+</li><li>Maße lassen sich aus den Fotos nicht verlässlich ablesen.
+</li></ul>
+<h2>Maße für Version 2</h2>
+<ol><li>Messstrecke innen: Länge, Tiefe, Höhe.
+</li><li>Decke: Dicke, abnehmbar?, Breite der Seitenwände als Auflage.
+</li><li>Freie Höhe über dem Kanal (geschätzt nötig ca. 25 cm).
+</li><li>Führung der vorderen Scheibe.
+</li><li>Halter: Länge, Breite, Höhe, Masse, Höhe der Flügelachse über der Grundplatte.
+</li></ol>
+<p>Nichts gebaut oder bestellt; Rechnungen idealisiert.</p>
+</main><div id="sonne" aria-hidden="true"></div></body></html>
