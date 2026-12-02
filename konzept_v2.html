@@ -63,4 +63,18 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 </li><li>Halter: Länge, Breite, Höhe, Masse, Höhe der Flügelachse über der Grundplatte.
 </li></ol>
 <p>Nichts gebaut oder bestellt; Rechnungen idealisiert.</p>
+<h2>Kompakte Fassung (02.12.2026)</h2>
+<p>Gilt ab jetzt; die Werte im Abschnitt davor beschreiben den Stand vom 01.12.</p>
+<ul><li>Rahmen und Messplatte 200 × 200 mm statt 300 × 300; Bauhöhe über dem Deckel ca. 157 statt 177 mm.
+</li><li>Blattfedern 60 mm frei, 0,3 mm dick (Knicksicherheit ca. 4,9); Zellenabstand in Windrichtung 150 mm.
+</li><li>Stangen 4 × M6 im Raster 100 × 60 mm, 230 mm lang; Haube innen 250 × 250 × 190 mm.
+</li><li>Widerstandsmoment jetzt bis ca. ±125 g je Zelle; die am stärksten entlastete Zelle hebt nicht ab, aber knapp: Halter nicht leichter machen.
+</li><li>7-Zoll-Display auf dem Deckel neben der Haube, 25° geneigt; Deckel dafür ca. 520 × 360 mm. 2 Bohrungen mit Gummitülle für die Schläuche des Prandtlrohrs.
+</li></ul>
+<h2>Neue Wünsche (02.12.2026)</h2>
+<ul><li>Version 2 gefällt; der <b>obere Teil soll kompakter</b> werden, wenn möglich. Ansatz: Rahmen und Messplatte müssen nicht so groß sein wie die Halterplatte, weil die Stangen die Verbindung machen; Bauhöhe prüfen.
+</li><li><b>Großes Display an der Waage</b>, zusätzlich zur Web-App. Am Display einstellbar, was angezeigt wird: Gewicht, Gewichtsänderung (Auftrieb), Widerstand, Windgeschwindigkeit usw. Die Elektronik wird daran angepasst.
+</li><li>Windgeschwindigkeit: geplant mit Prandtlrohr im Kanal und Differenzdrucksensor SDP810, $v = \sqrt{2\,\Delta p/\rho}$, $\rho$ aus Temperatur und Luftdruck (BME280). Heute: Der Lüfter wird per PWM gesteuert; mit einem Handmessgerät wurde eine Kennlinie PWM → v aufgenommen und in den Mikrocontroller des Lüfters übertragen. <b>Entschieden 02.12.: Prandtlrohr</b> mit SDP810 (Waage misst v selbst); die PWM-Kennlinie wird nicht an die Waage angebunden. Offen: maximale Geschwindigkeit.
+</li><li>Display-Plan (02.12.): Empfehlung 7-Zoll-Touch (ESP32-S3 CrowPanel, ca. 39 €) als eigenes Anzeigegerät über 4 Adern, Diode D1 dann zu schwach.
+</li></ul>
 </main><div id="sonne" aria-hidden="true"></div></body></html>
