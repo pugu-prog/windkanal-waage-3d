@@ -95,7 +95,7 @@ const P = {
   KL:600,                  // dargestellte Kanallänge (schematisch)
   hauL:250, hauB:250, hauH:190, tH:4,  // Haube innen, Wanddicke
   LR:200, BR:200,          // kompakt (02.12.): Rahmen und Messplatte kleiner als der Halter
-  dispB:180, dispH:110, dispT:20, dispW:25,   // Display 7 Zoll auf dem Deckel neben der Haube (Annahme), Neigung nach hinten in Grad
+  dispB:180, dispH:110, dispT:20, dispW:12,   // Display 7 Zoll vorn an der Haube (fester Teil, Annahme), Neigung nach hinten in Grad
   dS:10                    // 2 Bohrungen im Deckel für die Prandtlrohr-Schläuche (Gummitülle)
 };
 const ANNAHMEN = new Set(["LH","BH","dH","hW","tW","hA","hF","za","LR","BR","HW","ax","ay","dD","gap","BK","HK","hau","lSt","frei","h","disp"]);
@@ -111,7 +111,7 @@ P.HW = Math.round(ZMo*10)/10;
 /* ===== Bauteilgruppen: Farbe und Verschiebung bei Explosion ===== */
 const GR = [
  {id:"haube",  name:"Haube",                 c:[.55,.75,.85], e:[0,0,520], alpha:.16, an0:false},
- {id:"display",name:"Display 7″ (auf dem Deckel)", c:[.12,.13,.16], e:[0,0,-170]},
+ {id:"display",name:"Display 7″ (vorn an der Haube)", c:[.12,.13,.16], e:[0,-120,520]},
  {id:"fuss",   name:"Stellfüße",             c:[.22,.23,.25], e:[0,0,-70]},
  {id:"grund",  name:"Grundrahmen",           c:[.62,.65,.69], e:[0,0,0]},
  {id:"feder",  name:"Blattfedern + Leisten", c:[.75,.16,.13], e:[0,0,80]},
@@ -226,7 +226,7 @@ const xV=xH+(P.LH-P.fc)/2, xA=xV+0.3*P.fc, zA2=zFl;
 box("fluegel",xA-P.achse/2,xA+P.achse/2,w1-8,w2+P.tW+8,zA2-P.achse/2,zA2+P.achse/2);
 // Kanal (vereinfacht): Deckel mit 4 Löchern, Decke davor/dahinter, Boden, Rückwand
 const kx0=P.LR/2-P.KL/2, kx1=P.LR/2+P.KL/2, ky0=mitte-P.BK/2, ky1=mitte+P.BK/2;
-const dx0=P.LR/2-180, dx1=P.LR/2+340, dy0=ky0-P.tK, dy1=ky1+P.tK;
+const dx0=P.LR/2-180, dx1=P.LR/2+180, dy0=ky0-P.tK, dy1=ky1+P.tK;
 let DISPLAY;
 const SCHLAUCH=[[-55,mitte-12],[-55,mitte+12]];                 // Schlauchbohrungen außerhalb der Haube
 const LOECHER=[...STANGEN,...SCHLAUCH];
@@ -255,12 +255,13 @@ box("kanal",kx0,dx0-2,ky0-P.tK,ky1+P.tK,-P.dD,0); box("kanal",dx1+2,kx1,ky0-P.tK
   box("haube",x0-t,x0,y0-t,y1+t,0,h); box("haube",x1,x1+t,y0-t,y1+t,0,h);
   box("haube",x0,x1,y0-t,y0,0,h); box("haube",x0,x1,y1,y1+t,0,h);
   }
-// Display auf dem Deckel neben der Haube (stromab), schräg zur Bedienseite (-y)
+// Display vorn an der Haube (Bedienseite -y), schräg, Stütze auf dem Deckel: Touch-Kraft geht in Deckel/Haube, nie in die Waage
 { const w=P.dispW*Math.PI/180, u=[0,Math.sin(w),Math.cos(w)], n=[0,Math.cos(w),-Math.sin(w)];
-  const xc=P.LR/2+P.hauL/2+P.tH+20+P.dispB/2, y0=mitte-P.dispH*Math.sin(w)/2-10, z0=15;
+  const yH0=mitte-P.hauB/2-P.tH, xc=P.LR/2, z0=40, y0=yH0-P.dispT*Math.cos(w)-P.dispH*Math.sin(w)-3;
   const p0=[xc-P.dispB/2,y0,z0], p1=[xc+P.dispB/2,y0,z0], o=mul(u,P.dispH);
   prisma("display",[p0,p1,add(p1,o),add(p0,o)],mul(n,P.dispT));
-  box("display",xc-60,xc+60,y0-5,y0+P.dispH*Math.sin(w)+30,0,15);          // Halter / Fuß (Annahme)
+  for(const x of[xc-60,xc+50]) box("display",x,x+10,y0,yH0,0,z0);              // 2 Stützen auf dem Deckel, an der Haube verschraubt (Annahme)
+  box("display",xc-60,xc+60,yH0-6,yH0,z0,z0+P.dispH*Math.cos(w)-10);          // Halteblech an der Haubenwand
   DISPLAY={p0,p1,o};
   for(const[x,y]of SCHLAUCH){ zyl("display",2,[x,y,-60],60+12,3); zyl("display",2,[x,y,-1],4,6.5); } // Schlauch 4×6 mit Tülle
 }
