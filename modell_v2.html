@@ -349,6 +349,14 @@ const M=[
 // H_W reicht vom Deckel zur Plattenoberkante: oberer Punkt folgt der Platte
 M[2].g="fuss"; M[2].g2="platte";
 
+/* ===== Spiegeln in x (03.12.): Wer auf das Display schaut (Bedienseite -y), dem kommt der Wind von rechts,
+   also strömt er in -x. Gebaut wird oben noch mit Wind in +x, hier wird alles um x = L_R/2 gespiegelt. ===== */
+function spiegle(g){ const S=x=>LR-x, v=g.v;
+  for(let i=0;i<v.length;i+=27){ for(let j=0;j<3;j++){const o=i+j*9;v[o]=S(v[o]);v[o+3]=-v[o+3];v[o+6]=-v[o+6];}
+    for(let k=0;k<9;k++){const t=v[i+9+k];v[i+9+k]=v[i+18+k];v[i+18+k]=t;} }
+  const k=g.k; for(let i=0;i<k.length;i+=9){k[i]=S(k[i]);k[i+6]=-k[i+6];} }
+for(const g of GR){spiegle(g);g.e=[-g.e[0],g.e[1],g.e[2]];}
+for(const m of M){m.a=[LR-m.a[0],m.a[1],m.a[2]];m.b=[LR-m.b[0],m.b[1],m.b[2]];m.o=[-m.o[0],m.o[1],m.o[2]];}
 /* ===== WebGL ===== */
 const cv=document.getElementById("gl"), ov=document.getElementById("ov"), c2=ov.getContext("2d");
 const gl=cv.getContext("webgl",{antialias:true});
@@ -456,11 +464,11 @@ function zeichneMasse(B){
 }
 /* ===== Wägezellen beschriften (vorn = Anströmseite, links/rechts in Windrichtung) ===== */
 const ZNAMEN=(()=>{const L=[];
-  for(const x of[P.xZ,LR-P.xZ])for(const links of[true,false])
-    L.push({g:"zelleA",p:[x,links?BR-2.5-P.zl/2:2.5+P.zl/2,ZC+P.zq/2],t:(L.length+1)+" · "+(x<LR/2?"vorn ":"hinten ")+(links?"links":"rechts")});
-  L.push({g:"zelleW",p:[xW+4+P.ds+P.zq/2,yW0+P.zl/2,zW+P.zq/2],t:"5 · Widerstand"});
+  for(const x of[LR-P.xZ,P.xZ])for(const links of[true,false])            // Endkoordinaten (gespiegelt): vorn = großes x, links = kleines y
+    L.push({g:"zelleA",p:[x,links?2.5+P.zl/2:BR-2.5-P.zl/2,ZC+P.zq/2],t:(L.length+1)+" · "+(x>LR/2?"vorn ":"hinten ")+(links?"links":"rechts")});
+  L.push({g:"zelleW",p:[LR-(xW+4+P.ds+P.zq/2),yW0+P.zl/2,zW+P.zq/2],t:"5 · Widerstand"});
   return L;})();
-const WIND=[[-130,BR/2,zFl],[-40,BR/2,zFl]];
+const WIND=[[LR+130,BR/2,zFl],[LR+40,BR/2,zFl]];   // Wind in -x (von rechts, vom Display aus gesehen)
 function zeichneZellen(B){
   c2.font="700 12.5px -apple-system,Helvetica,Arial,sans-serif"; c2.textAlign="center"; c2.textBaseline="middle";
   const m=schirm(add([LR/2,BR/2,ZC],mul(G.zelleA.e,ex)),B);
@@ -501,7 +509,7 @@ function groesse(){const dpr=Math.min(window.devicePixelRatio||1,2);W=innerWidth
   for(const c of[cv,ov]){c.width=W*dpr;c.height=H*dpr;} passen(); neu();}
 
 /* ===== Bedienung ===== */
-const ANSICHT={schraeg:[-122,22],vorn:[180,0],seite:[90,0],oben:[-90,90],unten:[-90,-90],verbindung:[-104,9]};
+const ANSICHT={schraeg:[-58,22],vorn:[0,0],seite:[-90,0],oben:[-90,90],unten:[-90,-90],verbindung:[-76,9]};   // vorn = Blick von der Anströmseite (+x), Seite = von der Bedienseite
 const el=id=>document.getElementById(id);
 const legende=()=>{el("zlegende").hidden=!el("zname").checked;};
 /* Automatisches Drehen um die senkrechte Achse */
@@ -563,7 +571,7 @@ addEventListener("keydown",e=>{const t={ArrowLeft:[10,0],ArrowRight:[-10,0],Arro
   knoepfe.forEach(k=>k.classList.remove("on")); neu();});
 {const a=document.getElementById("aoa");a.value=AOA;document.getElementById("aoaW").textContent=AOA;
  const mA=M.find(m=>m.g==="verstell");
- a.oninput=e=>{AOA=+e.target.value;document.getElementById("aoaW").textContent=AOA;bauFluegel();
+ a.oninput=e=>{AOA=+e.target.value;document.getElementById("aoaW").textContent=AOA;bauFluegel();spiegle(G.fluegel);spiegle(G.verstell);
   for(const g of[G.fluegel,G.verstell]){g.bf=puffer(g.v);g.bk=puffer(g.k);}
   mA.text="Winkelscheibe Ø80, α = "+AOA+"° (lösen, drehen, klemmen)";neu();};}
 document.getElementById("ex").oninput=e=>{ex=e.target.value/100;passen();neu();};
